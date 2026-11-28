@@ -190,7 +190,7 @@ gradle :app:assembleDebug
 # 产物：app/build/outputs/apk/debug/app-debug.apk
 ```
 
-或者用 Android Studio（Ladybug / Meerkat 及以上）直接打开根目录，运行 `app` 配置。
+或者用 Android Studio 直接打开根目录（Gradle 选本地 8.14.3 发行版，或先跑一次 `gradle wrapper` 生成 `./gradlew`），运行 `app` 配置。
 
 CI 在 `.github/workflows/android.yml`：push 到 `main` 或手动 `workflow_dispatch` 时，用 Ubuntu runner 上的 JDK 17 + Gradle 8.14.3 构建 debug APK 并上传 artifact。
 
