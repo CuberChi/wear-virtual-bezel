@@ -12,7 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +35,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onEnableService: () -> Unit,
 ) {
-    var level by rememberSaveable { mutableIntStateOf(52) }
+    var level by remember { mutableIntStateOf(52) }
 
     val demoOnStep: (Int) -> Unit = { steps ->
         level = (level + steps * 3).coerceIn(0, 100)

@@ -3,6 +3,9 @@ name: Build Wear APK
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
@@ -27,8 +30,8 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      - name: Assemble debug APK
-        run: gradle :app:assembleDebug --stacktrace --no-daemon
+      - name: Assemble debug APK and run unit tests
+        run: gradle :app:assembleDebug :app:testDebugUnitTest --stacktrace --no-daemon
 
       - name: Collect APK
         run: |

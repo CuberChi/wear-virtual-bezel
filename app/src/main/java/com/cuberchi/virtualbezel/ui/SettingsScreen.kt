@@ -40,7 +40,7 @@ fun SettingsScreen(
     onReset: () -> Unit,
 ) {
     val context = LocalContext.current
-    BackHandler(onBack)
+    BackHandler { onBack() }
 
     Box(
         modifier = Modifier

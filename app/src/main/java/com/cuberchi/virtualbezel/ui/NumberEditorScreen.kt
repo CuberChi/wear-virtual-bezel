@@ -32,7 +32,7 @@ fun NumberEditorScreen(
     onValueChange: (Int) -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack)
+    BackHandler { onBack() }
 
     Box(
         modifier = Modifier

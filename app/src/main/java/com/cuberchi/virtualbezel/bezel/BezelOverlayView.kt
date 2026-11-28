@@ -9,7 +9,6 @@ import android.graphics.Region
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewTreeObserver
 import com.cuberchi.virtualbezel.data.BezelSettings
 import kotlin.math.cos
 import kotlin.math.sin
@@ -18,15 +17,17 @@ import kotlin.math.sqrt
 /**
  * Full-screen, mostly invisible overlay.
  *
- * Only the annular bezel band is touchable (see [OnComputeInternalInsetsListener] below); every
- * touch in the middle of the screen is passed through to the app underneath. When the band is
- * touched we track the finger angle around the screen centre and turn it into scroll steps.
+ * Only the annular bezel band is touchable (see [TouchRegionBridge] below); every touch in the
+ * middle of the screen is passed through to the app underneath. The window is added with
+ * FLAG_NOT_TOUCHABLE and only made touchable after the system has applied our region, so a device
+ * that ignores the region cannot end up with a dead screen.
  */
 class BezelOverlayView(
     context: Context,
     private var settings: BezelSettings,
     private val haptics: Haptics,
     private val onSteps: (Int) -> Unit,
+    private val onTouchRegionReady: () -> Unit,
     private val onTouchRegionBroken: () -> Unit,
 ) : View(context) {
 
@@ -58,11 +59,11 @@ class BezelOverlayView(
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val knobPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    private val insetsListener = ViewTreeObserver.OnComputeInternalInsetsListener { info ->
-        val region = touchRegion ?: return@OnComputeInternalInsetsListener
-        info.setTouchableInsets(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
-        info.touchableRegion.set(region)
-    }
+    private val bridge = TouchRegionBridge(
+        view = this,
+        regionProvider = { touchRegion },
+        onApplied = { post { onTouchRegionReady() } },
+    )
 
     init {
         isClickable = false
@@ -80,16 +81,14 @@ class BezelOverlayView(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        viewTreeObserver.addOnComputeInternalInsetsListener(insetsListener)
         rebuild()
+        if (!bridge.attach()) {
+            post { onTouchRegionBroken() }
+        }
     }
 
     override fun onDetachedFromWindow() {
-        runCatching {
-            if (viewTreeObserver.isAlive) {
-                viewTreeObserver.removeOnComputeInternalInsetsListener(insetsListener)
-            }
-        }
+        bridge.detach()
         super.onDetachedFromWindow()
     }
 

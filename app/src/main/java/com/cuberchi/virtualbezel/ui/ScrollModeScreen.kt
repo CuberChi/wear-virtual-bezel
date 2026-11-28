@@ -29,7 +29,7 @@ fun ScrollModeScreen(
     onSelect: (ScrollMode) -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack)
+    BackHandler { onBack() }
 
     Box(
         modifier = Modifier

@@ -1,0 +1,196 @@
+# 虚拟表圈 · Virtual Bezel for Wear OS
+
+给 Wear OS 手表加一圈「屏幕虚拟表圈」：沿着屏幕边缘转一圈，就能像三星 Galaxy Watch 的物理旋转表圈那样滚动列表、翻页。
+
+用 **Jetpack Compose + Wear Material 3** 编写，向下兼容到 **Wear OS 3 / Android 11（API 30）**，向上支持到 Android 16。
+
+- 仓库：<https://github.com/CuberChi/wear-virtual-bezel>
+- 安装包：GitHub Actions 的 `wear-virtual-bezel-debug` artifact（见下文「安装」）
+
+---
+
+## 为什么是「无障碍悬浮层」
+
+三星的旋转表圈是系统级硬件 + 框架能力，第三方应用拿不到。这个项目换了一条路：
+
+1. 用 `AccessibilityService` 在屏幕最上层放一个**全屏但只有边缘可触摸**的窗口（`TYPE_ACCESSIBILITY_OVERLAY`）；
+2. 用 `ViewTreeObserver.OnComputeInternalInsetsListener` 把窗口的 `touchableRegion` 设成一个圆环；
+3. 手指在圆环里滑动时，用 `atan2` 跟踪绕屏幕中心的角度，累计到阈值就产生一格「步进」；
+4. 每一格通过 `dispatchGesture()` 注入一次短滑动，或调用前台列表的 `ACTION_SCROLL_FORWARD / BACKWARD`。
+
+所以它**不需要 root、不需要 Shizuku**，只需要用户在系统设置里手动开启一次无障碍服务。
+
+---
+
+## 功能
+
+| 功能 | 说明 |
+| --- | --- |
+| 屏幕边缘虚拟表圈 | 沿圆环滑动 → 前台应用滚动 / 翻页，顺时针向下、逆时针向上 |
+| 灵敏度 1–10 | 每格所需转动角度从 40° 到 8.5°，越灵敏转一点滚越多 |
+| 表圈宽度 16–48 dp | 感应环的厚度，手大/戴手套可以调厚 |
+| 边缘留白 0–24 dp | 圆环离屏幕边缘的距离，调大可避开系统的边缘返回手势 |
+| 滚动方式 | **手势滑动**（默认，兼容性最好）/ **滚动节点**（精准）/ **自动** |
+| 滑动距离 16–64 dp | 每格注入的滑动长度，列表滚太快就调小 |
+| 触感反馈 | 每格一次短震动 |
+| 视觉提示 | 触摸时在边缘显示一圈极淡的光弧，松手淡出；可关闭省电 |
+| 反向旋转 | 顺时针改为向上 |
+| 本应用内隐藏 | 打开本应用时自动撤掉系统悬浮层，避免和内置预览打架 |
+| 熄屏 / 锁屏隐藏 | 收到 `SCREEN_OFF`、`USER_PRESENT` 或锁屏时自动隐藏 |
+| 安全兜底 | 如果系统没有按触摸区域放行（悬浮层会挡住整块屏幕），检测到中心区域的触摸就立即自动关闭并提示，不会把表锁死 |
+
+---
+
+## 安装
+
+### 方式一：下载自动构建的 APK（推荐）
+
+1. 打开 <https://github.com/CuberChi/wear-virtual-bezel/actions>
+2. 点进最新一次绿色的 **Build Wear APK**
+3. 页面底部 **Artifacts** → 下载 `wear-virtual-bezel-debug`
+4. 解压得到 `wear-virtual-bezel-debug.apk`
+
+### 方式二：adb 安装
+
+```bash
+adb install -r wear-virtual-bezel-debug.apk
+# 或者直接跑
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+APK 是 debug 签名，仅用于个人安装测试，不能上架 Play。
+
+---
+
+## 首次使用
+
+1. 手表上打开「虚拟表圈」。
+2. 点中间的 **「点按开启无障碍」** 胶囊 → 跳到系统无障碍设置。
+3. 找到 **「虚拟表圈 · 边缘表圈服务」** 并开启（系统会弹权限说明，确认即可）。
+4. 返回应用：状态变成「无障碍已开启」，系统悬浮层同时生效。
+5. 回到表盘或任意应用，**沿屏幕最外圈画圆**试试：列表会随转动滚动，每转一格有一声轻震。
+
+> 想临时关掉：打开应用点一下状态胶囊（「表圈已暂停」），或到系统无障碍设置里关闭服务。
+
+### 关于边缘返回手势
+
+Wear OS 的「从左边缘右滑 = 返回」和表圈共用屏幕边缘。如果发现转表圈时老是触发返回：
+
+- 设置 → **边缘留白** 调到 `10–16 dp`，把感应环往屏幕里面挪一点；
+- 或者把感应环只当成「上下滚动」用，返回仍然走系统手势。
+
+---
+
+## 设置项
+
+| 设置 | 范围 | 默认 | 作用 |
+| --- | --- | --- | --- |
+| 灵敏度 | 1–10 | 6 | 每格角度 = `40 - (n-1) * 3.5` 度 |
+| 表圈宽度 | 16–48 dp，步进 2 | 24 | 感应环厚度 |
+| 边缘留白 | 0–24 dp，步进 2 | 6 | 环到屏幕边缘的距离 |
+| 滑动距离 | 16–64 dp，步进 4 | 32 | 手势模式下每格的滑动长度 |
+| 滚动方式 | 自动 / 滚动节点 / 手势滑动 | 手势滑动 | 见下 |
+| 触感反馈 | 开 / 关 | 开 | 每格短震 |
+| 视觉提示 | 开 / 关 | 开 | 触摸时的边缘光弧 |
+| 反向旋转 | 开 / 关 | 关 | 反转方向 |
+| 本应用内隐藏 | 开 / 关 | 开 | 进本应用时撤掉系统悬浮层 |
+
+**滚动方式怎么选**
+
+- **手势滑动**：注入一次 110ms 的竖直线性滑动。Wear 的 `ScalingLazyColumn` 会按列表项吸附，手感最像物理表圈；绝大多数应用可用。
+- **滚动节点**：遍历无障碍节点树，找到可滚动节点直接 `ACTION_SCROLL_FORWARD`。位置精准，但部分自绘列表 / 横向翻页不实现该 action。
+- **自动**：先试滚动节点，失败再退回手势滑动。
+
+---
+
+## 实现结构
+
+```
+app/src/main/java/com/cuberchi/virtualbezel/
+├── MainActivity.kt                     // 单 Activity，Compose 入口，onResume 刷新服务状态
+├── data/
+│   ├── BezelSettings.kt                // 不可变设置模型 + 灵敏度→角度换算
+│   └── SettingsStore.kt                // SharedPreferences + StateFlow 单例
+├── bezel/
+│   ├── BezelAccessibilityService.kt    // 无障碍服务：装配、前后台/锁屏/息屏联动
+│   ├── BezelOverlayController.kt       // 悬浮窗增删、可见性决策、触摸区域失效兜底
+│   ├── BezelOverlayView.kt             // 全屏 View：touchableRegion + 角度跟踪 + 光弧绘制
+│   ├── BezelGeometry.kt                // 圆环几何、角度、Region 近似（160 个扇形楔块）
+│   ├── RotationTracker.kt              // 纯 Kotlin 角度累加器（处理 ±180° 回绕）
+│   ├── ScrollInjector.kt               // 滚动注入：节点 action / dispatchGesture，串行队列
+│   ├── Haptics.kt                      // 震动封装（API 31 用 VibratorManager）
+│   └── ServiceStatus.kt                // 判断服务是否已开启
+└── ui/
+    ├── BezelApp.kt                     // 路由：主页 / 设置 / 数值编辑 / 滚动方式
+    ├── HomeScreen.kt                   // 中心数值 + 状态胶囊 + 设置入口
+    ├── InteractiveBezel.kt             // 应用内实时预览（与悬浮层同一套几何/算法）
+    ├── SettingsScreen.kt               // 设置列表
+    ├── NumberEditorScreen.kt           // 大号 −/+ 数值编辑
+    ├── ScrollModeScreen.kt             // 滚动方式选择
+    ├── NumberKey.kt                    // 数值项元数据与读写
+    ├── Components.kt                   // 自绘按钮/开关/图标
+    └── Theme.kt                        // 调色板与 MaterialTheme
+```
+
+### 关键代码
+
+**把窗口限制成圆环**（`BezelOverlayView.kt`）：
+
+```kotlin
+private val insetsListener = ViewTreeObserver.OnComputeInternalInsetsListener { info ->
+    val region = touchRegion ?: return@OnComputeInternalInsetsListener
+    info.setTouchableInsets(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
+    info.touchableRegion.set(region)
+}
+```
+
+Region 用 160 个扇形外接矩形求并集近似圆环（`BezelGeometry.buildTouchRegion`），环外和圆心都完全穿透。
+
+**角度 → 步进**（`RotationTracker.kt`）：
+
+```kotlin
+var delta = angleDegrees - lastAngle
+if (delta > 180f) delta -= 360f
+if (delta < -180f) delta += 360f
+residualDegrees += delta
+val steps = (residualDegrees / degreesPerStep).toInt()
+if (steps != 0) residualDegrees -= steps * degreesPerStep
+return steps
+```
+
+**注入滚动**（`ScrollInjector.kt`）：手势只允许一个在飞，多出来的步进进 `pending` 队列（上限 ±3），避免快速旋转时把目标应用刷爆。
+
+---
+
+## 兼容性与已知限制
+
+- **最低 Wear OS 3 / Android 11（API 30）**；`compileSdk 36`、`targetSdk 35`。Wear OS 3.5 / 4 / 5 都可用。
+- 只支持**圆形表圈路径**；方形表盘上圆环内切，四角不感应。
+- 这是「离散步进」而不是真正的 rotary input：没有 `INJECT_EVENTS` / root 权限，无法注入连续的 `MotionEvent` 轴事件，所以一格一格走。
+- 部分应用（自绘滚动、横向 Pager、地图、游戏）对手势/节点 action 响应不一致，切换「滚动方式」通常能解决。
+- 系统边缘返回手势优先级可能高于悬浮层，用「边缘留白」规避。
+- 无障碍服务被系统杀掉后会随系统重新绑定；不需要常驻前台服务。
+- 悬浮层不读取、不截图、不上传任何屏幕内容；节点遍历只用于寻找可滚动容器。
+
+---
+
+## 构建
+
+要求：JDK 17、Android SDK Platform 36、Gradle 8.14.3、AGP 8.13.2、Kotlin 2.2.21、Compose BOM 2025.08.00、Wear Compose 1.6.1。
+
+```bash
+gradle :app:assembleDebug
+# 产物：app/build/outputs/apk/debug/app-debug.apk
+```
+
+或者用 Android Studio（Ladybug / Meerkat 及以上）直接打开根目录，运行 `app` 配置。
+
+CI 在 `.github/workflows/android.yml`：push 到 `main` 或手动 `workflow_dispatch` 时，用 Ubuntu runner 上的 JDK 17 + Gradle 8.14.3 构建 debug APK 并上传 artifact。
+
+---
+
+## 备注
+
+- 项目与三星电子无关，「Samsung」「Galaxy Watch」仅为描述兼容目标的商标。
+- 代码以个人使用/学习为目的提供，按现状分发，不提供任何担保。
+- 如果你只想在自己的表上试一下：装 APK → 开无障碍 → 沿着边缘转一圈。

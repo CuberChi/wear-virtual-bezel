@@ -64,4 +64,6 @@ dependencies {
 
     implementation(libs.androidx.wear.compose.material3)
     implementation(libs.androidx.wear.compose.foundation)
+
+    testImplementation(libs.junit)
 }
