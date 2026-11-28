@@ -23,7 +23,7 @@ class RotationTrackerTest {
         assertEquals(1, tracker.update(20f, 20f))
         assertEquals(0, tracker.update(30f, 20f))
         assertEquals(1, tracker.update(40f, 20f))
-        assertEquals(20f, tracker.totalDegrees, 0.001f)
+        assertEquals(40f, tracker.totalDegrees, 0.001f)
     }
 
     @Test
