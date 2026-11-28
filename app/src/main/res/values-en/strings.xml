@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Virtual Bezel</string>
+    <string name="service_label">Virtual Bezel · Edge bezel service</string>
+    <string name="accessibility_service_description">Adds a transparent touch-sensitive ring around the edge of the screen. Slide along the edge to emulate the rotating bezel of a Samsung watch: rotation is turned into scrolling or paging in the app in the foreground.\n\nTo find scrollable lists, the service reads the view hierarchy of the current screen. Everything is processed on-device; no screenshots are taken and nothing is uploaded.\n\nYou can turn the service off at any time in Settings → Accessibility.</string>
+
+    <string name="home_title">VIRTUAL BEZEL</string>
+    <string name="home_subtitle">Rotate along the edge</string>
+    <string name="home_demo_hint">Demo · does not change volume</string>
+    <string name="home_step_suffix">steps</string>
+    <string name="home_degrees">%1$s° per step</string>
+
+    <string name="status_enabled">Accessibility on</string>
+    <string name="status_disabled">Tap to enable accessibility</string>
+    <string name="status_overlay_off">Bezel paused</string>
+
+    <string name="action_settings">Settings</string>
+    <string name="action_done">Done</string>
+    <string name="action_reset">Reset to defaults</string>
+    <string name="action_back">Back</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_enable_section">Service</string>
+    <string name="settings_look_section">Feel &amp; look</string>
+    <string name="settings_behavior_section">Behaviour</string>
+
+    <string name="setting_sensitivity">Sensitivity</string>
+    <string name="setting_width">Bezel width</string>
+    <string name="setting_gap">Edge gap</string>
+    <string name="setting_swipe">Swipe distance</string>
+    <string name="setting_reverse">Reverse rotation</string>
+    <string name="setting_haptics">Haptics</string>
+    <string name="setting_visual">Visual hint</string>
+    <string name="setting_scroll_mode">Scroll mode</string>
+    <string name="setting_hide_own_app">Hide in this app</string>
+
+    <string name="value_level">%1$d / 10</string>
+    <string name="value_dp">%1$d dp</string>
+    <string name="value_off">Off</string>
+    <string name="value_on">On</string>
+
+    <string name="unit_level">level</string>
+    <string name="unit_dp">dp</string>
+
+    <string name="hint_sensitivity">Higher is more sensitive. Currently %1$s° per step.</string>
+    <string name="hint_width">Thickness of the touch ring. Thicker is easier to hit.</string>
+    <string name="hint_gap">Distance from the screen edge. Increase it to stay clear of system back gestures.</string>
+    <string name="hint_swipe">Swipe distance injected per step. Lower it if lists fly by.</string>
+
+    <string name="scroll_mode_auto">Auto</string>
+    <string name="scroll_mode_auto_desc">Try the accessibility scroll action first, fall back to a swipe.</string>
+    <string name="scroll_mode_node">Scroll node</string>
+    <string name="scroll_mode_node_desc">Scroll the list directly. Precise, but not supported everywhere.</string>
+    <string name="scroll_mode_gesture">Gesture swipe</string>
+    <string name="scroll_mode_gesture_desc">Simulate a finger swipe. Most compatible — recommended.</string>
+
+    <string name="about_title">About</string>
+    <string name="about_body">A screen bezel for Wear OS 3+. A rotating bezel on top of the digital crown.</string>
+    <string name="settings_unavailable">Accessibility settings not found</string>
+    <string name="overlay_disabled_toast">Virtual bezel turned off</string>
+    <string name="overlay_blocked_toast">Touches were being intercepted, so the bezel turned itself off. This device may not support touch-region pass-through.</string>
+    <string name="reset_done">Defaults restored</string>
+    <string name="service_off_hint">Enable “Virtual Bezel · Edge bezel service” in system settings first.</string>
+</resources>
