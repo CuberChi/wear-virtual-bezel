@@ -51,11 +51,11 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 40.dp),
         ) {
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally)
                     .height(30.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
