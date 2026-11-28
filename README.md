@@ -5,7 +5,8 @@
 用 **Jetpack Compose + Wear Material 3** 编写，向下兼容到 **Wear OS 3 / Android 11（API 30）**，向上支持到 Android 16。
 
 - 仓库：<https://github.com/CuberChi/wear-virtual-bezel>
-- 安装包：GitHub Actions 的 `wear-virtual-bezel-debug` artifact（见下文「安装」）
+- **直接下载 APK**：<https://github.com/CuberChi/wear-virtual-bezel/releases/latest/download/wear-virtual-bezel-debug.apk>
+- 自动构建：GitHub Actions（`.github/workflows/android.yml`），每次 push 到 `main` 都会重新构建并覆盖这个 release 资产
 
 ---
 
@@ -43,14 +44,20 @@
 
 ## 安装
 
-### 方式一：下载自动构建的 APK（推荐）
+### 方式一：直接下载（推荐）
+
+<https://github.com/CuberChi/wear-virtual-bezel/releases/latest/download/wear-virtual-bezel-debug.apk>
+
+这是 GitHub Actions 每次构建后自动覆盖的 debug APK。
+
+### 方式二：从 Actions artifact 下载
 
 1. 打开 <https://github.com/CuberChi/wear-virtual-bezel/actions>
 2. 点进最新一次绿色的 **Build Wear APK**
 3. 页面底部 **Artifacts** → 下载 `wear-virtual-bezel-debug`
 4. 解压得到 `wear-virtual-bezel-debug.apk`
 
-### 方式二：adb 安装
+### 方式三：adb 安装
 
 ```bash
 adb install -r wear-virtual-bezel-debug.apk
