@@ -84,7 +84,6 @@ object RotaryInjector {
             0,
             InputDevice.SOURCE_ROTARY_ENCODER,
             0,
-            0,
         )
         return try {
             val accepted = injectMethod?.invoke(inputManager, event, 0) as? Boolean ?: false
