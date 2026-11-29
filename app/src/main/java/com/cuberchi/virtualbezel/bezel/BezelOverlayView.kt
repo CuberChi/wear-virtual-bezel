@@ -27,6 +27,7 @@ class BezelOverlayView(
     private var settings: BezelSettings,
     private val haptics: Haptics,
     private val onSteps: (Int) -> Unit,
+    private val onTouchDown: () -> Unit,
     private val onTouchRegionReady: () -> Unit,
     private val onTouchRegionBroken: () -> Unit,
 ) : View(context) {
@@ -132,6 +133,7 @@ class BezelOverlayView(
                 tracker.start(startAngle)
                 touching = true
                 lastTouchAt = SystemClock.uptimeMillis()
+                onTouchDown()
                 invalidate()
                 return true
             }
@@ -181,16 +183,17 @@ class BezelOverlayView(
 
     override fun onDraw(canvas: Canvas) {
         val geo = geometry ?: return
-        if (!settings.visualHint) return
+        val always = settings.alwaysShowRing
+        if (!settings.visualHint && !always) return
 
         val now = SystemClock.uptimeMillis()
-        val alpha = if (touching) {
-            1f
-        } else {
-            (1f - (now - lastTouchAt) / FADE_OUT_MS).coerceIn(0f, 1f)
+        val alpha = when {
+            touching -> 1f
+            always -> 0.38f
+            else -> (1f - (now - lastTouchAt) / FADE_OUT_MS).coerceIn(0f, 1f)
         }
         if (alpha <= 0.01f) return
-        if (!touching) postInvalidateDelayed(48L)
+        if (!touching && !always) postInvalidateDelayed(48L)
 
         val a = (alpha * 255f).toInt().coerceIn(0, 255)
         val cx = geo.centerX

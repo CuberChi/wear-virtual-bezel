@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.cuberchi.virtualbezel.R
+import com.cuberchi.virtualbezel.bezel.BezelDiagnostics
 import com.cuberchi.virtualbezel.data.BezelSettings
 import com.cuberchi.virtualbezel.data.SettingsStore
 import java.util.Locale
@@ -20,6 +21,7 @@ import java.util.Locale
 private sealed interface Route {
     data object Home : Route
     data object Settings : Route
+    data object Diagnostics : Route
     data class Number(val key: NumberKey) : Route
     data object ScrollMode : Route
 }
@@ -31,6 +33,7 @@ fun BezelApp(
     onOpenAccessibilitySettings: () -> Unit,
 ) {
     val settings by store.settings.collectAsState()
+    val diagnostics by BezelDiagnostics.state.collectAsState()
     var route by remember { mutableStateOf<Route>(Route.Home) }
 
     BackHandler(enabled = route != Route.Home) { route = Route.Home }
@@ -45,11 +48,13 @@ fun BezelApp(
                 Route.Home -> HomeScreen(
                     settings = settings,
                     serviceEnabled = serviceEnabled,
+                    regionFailed = diagnostics.regionFailed,
                     onToggleOverlay = { enabled ->
                         store.update { it.copy(overlayEnabled = enabled) }
                     },
                     onOpenSettings = { route = Route.Settings },
                     onEnableService = onOpenAccessibilitySettings,
+                    onOpenDiagnostics = { route = Route.Diagnostics },
                 )
 
                 Route.Settings -> SettingsScreen(
@@ -57,10 +62,17 @@ fun BezelApp(
                     serviceEnabled = serviceEnabled,
                     onBack = { route = Route.Home },
                     onOpenAccessibility = onOpenAccessibilitySettings,
+                    onOpenDiagnostics = { route = Route.Diagnostics },
                     onEdit = { key -> route = Route.Number(key) },
                     onScrollMode = { route = Route.ScrollMode },
                     onUpdate = { transform -> store.update(transform) },
                     onReset = { store.reset() },
+                )
+
+                Route.Diagnostics -> DiagnosticsScreen(
+                    settings = settings,
+                    onBack = { route = Route.Settings },
+                    onUpdate = { transform -> store.update(transform) },
                 )
 
                 is Route.Number -> NumberEditorScreen(

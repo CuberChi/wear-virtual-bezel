@@ -20,7 +20,9 @@ import com.cuberchi.virtualbezel.data.SettingsStore
  *
  * The window is created NOT_TOUCHABLE and only becomes touchable once [TouchRegionBridge] has
  * successfully installed the annular touch region. That ordering makes it impossible for a device
- * that ignores internal insets to end up with an invisible window eating every touch.
+ * that ignores internal insets to end up with an invisible window eating every touch. If the region
+ * cannot be installed the overlay stops trying (and the diagnostics screen says so) instead of
+ * silently flipping the user's master switch off.
  */
 class BezelOverlayController(
     private val service: AccessibilityService,
@@ -37,9 +39,10 @@ class BezelOverlayController(
     private var settings: BezelSettings = store.settings.value
     private var screenOn = true
     private var foregroundPackage: String? = null
+    private var regionBroken = false
 
     /** If the region is not applied within this delay, something is off and we back out. */
-    private val readyTimeout = Runnable { disableUnsupported() }
+    private val readyTimeout = Runnable { onRegionUnavailable("touch region timeout") }
 
     fun attach() = refresh()
 
@@ -65,9 +68,17 @@ class BezelOverlayController(
         if (settings.hideInOwnApp) refresh()
     }
 
+    /** Used by the diagnostics screen: forget a previous failure and try to install the region. */
+    fun retryRegion() {
+        regionBroken = false
+        BezelDiagnostics.retry()
+        refresh()
+    }
+
     private fun shouldShow(): Boolean {
         if (!settings.overlayEnabled) return false
         if (!screenOn) return false
+        if (regionBroken) return false
         if (settings.hideInOwnApp && foregroundPackage == service.packageName) return false
         if (isKeyguardLocked()) return false
         return true
@@ -93,11 +104,13 @@ class BezelOverlayController(
                 val count = kotlin.math.abs(steps).coerceAtMost(4)
                 if (count > 0) {
                     val direction = if (steps > 0) 1 else -1
+                    BezelDiagnostics.steps(count)
                     repeat(count) { onStep(direction) }
                 }
             },
+            onTouchDown = { BezelDiagnostics.touch() },
             onTouchRegionReady = { makeTouchable() },
-            onTouchRegionBroken = { disableUnsupported() },
+            onTouchRegionBroken = { onRegionUnavailable("touch outside the ring") },
         )
 
         val layoutParams = WindowManager.LayoutParams(
@@ -124,12 +137,15 @@ class BezelOverlayController(
             windowManager.addView(overlay, layoutParams)
             view = overlay
             params = layoutParams
+            BezelDiagnostics.overlayAttached(true)
             mainHandler.postDelayed(readyTimeout, READY_TIMEOUT_MS)
             Log.i(TAG, "overlay attached")
         } catch (t: Throwable) {
             Log.e(TAG, "unable to add overlay", t)
             view = null
             params = null
+            BezelDiagnostics.error("addView: ${t.javaClass.simpleName}")
+            BezelDiagnostics.overlayAttached(false)
         }
     }
 
@@ -138,11 +154,15 @@ class BezelOverlayController(
         val current = view ?: return
         val layoutParams = params ?: return
         mainHandler.removeCallbacks(readyTimeout)
+        BezelDiagnostics.regionApplied()
         if (layoutParams.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0) return
         layoutParams.flags =
             layoutParams.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
         runCatching { windowManager.updateViewLayout(current, layoutParams) }
-            .onFailure { Log.w(TAG, "unable to make overlay touchable", it) }
+            .onFailure {
+                Log.w(TAG, "unable to make overlay touchable", it)
+                BezelDiagnostics.error("updateViewLayout: ${it.javaClass.simpleName}")
+            }
     }
 
     private fun removeView() {
@@ -152,22 +172,24 @@ class BezelOverlayController(
         params = null
         runCatching { windowManager.removeViewImmediate(current) }
             .onFailure { Log.w(TAG, "unable to remove overlay", it) }
+        BezelDiagnostics.overlayAttached(false)
     }
 
     /**
-     * The platform ignored our touchable region (or the hidden API is unavailable). Turn the
-     * overlay off so the watch stays usable, and tell the user why.
+     * The platform ignored our touchable region (or the hidden API is unavailable). Keep the
+     * overlay off, record why, and stop retrying until the user asks from the diagnostics screen.
      */
-    private fun disableUnsupported() {
+    private fun onRegionUnavailable(reason: String) {
         if (view == null) return
-        Log.w(TAG, "touchable region unavailable, disabling overlay")
+        Log.w(TAG, "touchable region unavailable: $reason")
+        regionBroken = true
         mainHandler.removeCallbacks(readyTimeout)
         removeView()
+        BezelDiagnostics.regionFailed(reason)
         haptics.bump()
         runCatching {
             Toast.makeText(service, R.string.overlay_blocked_toast, Toast.LENGTH_LONG).show()
         }
-        store.update { it.copy(overlayEnabled = false) }
     }
 
     companion object {

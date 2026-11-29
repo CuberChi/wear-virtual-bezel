@@ -61,4 +61,31 @@
     <string name="overlay_blocked_toast">Touches were being intercepted, so the bezel turned itself off. This device may not support touch-region pass-through.</string>
     <string name="reset_done">Defaults restored</string>
     <string name="service_off_hint">Enable “Virtual Bezel · Edge bezel service” in system settings first.</string>
+
+    <string name="diagnostics_title">Diagnostics</string>
+    <string name="diag_service">Accessibility</string>
+    <string name="diag_overlay">Overlay</string>
+    <string name="diag_region">Touch region</string>
+    <string name="diag_touch">Touches / steps</string>
+    <string name="diag_gesture">Gestures sent/done/rej</string>
+    <string name="diag_node">Nodes ok/fail</string>
+    <string name="diag_connected">connected</string>
+    <string name="diag_disconnected">not connected</string>
+    <string name="diag_attached">attached</string>
+    <string name="diag_not_attached">not attached</string>
+    <string name="diag_region_ok">applied</string>
+    <string name="diag_region_wait">waiting</string>
+    <string name="diag_region_fail">failed</string>
+    <string name="diag_last_error">Last error: %1$s</string>
+    <string name="diag_test_inject">Send one test swipe</string>
+    <string name="diag_retry">Retry touch region</string>
+    <string name="diag_always_ring">Always show ring</string>
+    <string name="diag_show_in_app">Show overlay in this app</string>
+    <string name="diag_gap_presets">Edge gap (dp, applies at once)</string>
+    <string name="diag_gap_hint">Steps stuck at 0 but you can see the ring? Touches never reach the overlay — usually eaten by the system edge gesture. Raise the gap to 16–24 dp and try again.</string>
+    <string name="diag_reset">Clear counters</string>
+    <string name="diag_inject_sent">Test swipe sent</string>
+    <string name="diag_inject_unavailable">Accessibility service not connected</string>
+    <string name="diag_retry_done">Retried</string>
+    <string name="status_region_failed">Touch region unavailable · tap for diagnostics</string>
 </resources>

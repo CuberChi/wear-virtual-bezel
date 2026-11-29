@@ -13,11 +13,12 @@ import com.cuberchi.virtualbezel.data.ScrollMode
 import kotlin.math.abs
 
 /**
- * Delivers one bezel "step" to the app in the foreground, either by invoking the accessibility
- * scroll action on the scrollable node, or by injecting a short swipe gesture.
+ * Delivers bezel steps to the app in the foreground, either by invoking the accessibility scroll
+ * action on the scrollable node, or by injecting a swipe gesture.
  *
  * Swipes are serialised: only one gesture is in flight at a time and extra steps are queued (up to
- * a small cap) so a fast flick cannot flood the target app with dozens of gestures.
+ * a small cap). A burst of steps is merged into a single longer swipe, which is what makes Wear's
+ * snapping lists actually move instead of snapping back.
  */
 class ScrollInjector(private val service: BezelAccessibilityService) {
 
@@ -37,16 +38,20 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
     }
 
     private fun dispatch(direction: Int, settings: BezelSettings) {
-        val mode = settings.scrollMode
-        if (mode != ScrollMode.GESTURE) {
+        if (settings.scrollMode != ScrollMode.GESTURE) {
             val now = SystemClock.uptimeMillis()
             if (now - lastNodeActionAt >= NODE_ACTION_INTERVAL_MS) {
                 lastNodeActionAt = now
-                if (tryNodeScroll(direction)) return
-            } else if (mode == ScrollMode.NODE) {
+                val nodeResult = tryNodeScroll(direction)
+                if (nodeResult) {
+                    BezelDiagnostics.node(ok = true)
+                    return
+                }
+                BezelDiagnostics.node(ok = false)
+                if (settings.scrollMode == ScrollMode.NODE) return
+            } else if (settings.scrollMode == ScrollMode.NODE) {
                 return
             }
-            if (mode == ScrollMode.NODE) return
         }
         enqueueSwipe(direction, settings)
     }
@@ -109,19 +114,24 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
     private fun pump(settings: BezelSettings) {
         if (dispatching || pending == 0) return
 
-        val direction = if (pending > 0) 1 else -1
-        pending -= direction
+        val steps = if (pending > 0) {
+            minOf(pending, MAX_STEPS_PER_SWIPE)
+        } else {
+            -minOf(-pending, MAX_STEPS_PER_SWIPE)
+        }
+        pending -= steps
+        val magnitude = abs(steps)
         dispatching = true
 
         val metrics = service.resources.displayMetrics
         val centerX = metrics.widthPixels / 2f
         val centerY = metrics.heightPixels / 2f
-        val distance = (settings.swipeDistanceDp * metrics.density)
-            .coerceAtMost(metrics.heightPixels * 0.3f)
+        val distance = (settings.swipeDistanceDp * metrics.density * magnitude)
+            .coerceAtMost(metrics.heightPixels * 0.5f)
         val half = distance / 2f
 
         val path = Path()
-        if (direction > 0) {
+        if (steps > 0) {
             path.moveTo(centerX, centerY + half)
             path.lineTo(centerX, centerY - half)
         } else {
@@ -129,43 +139,82 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
             path.lineTo(centerX, centerY + half)
         }
 
+        val duration = SWIPE_DURATION_MS + (magnitude - 1) * 40L
+        dispatch(path, duration)
+    }
+
+    /** One long, slow swipe used by the diagnostics screen to prove that injection works. */
+    fun testSwipe() {
+        main.post {
+            if (dispatching) {
+                Log.i(TAG, "test swipe skipped, gesture in flight")
+                return@post
+            }
+            val metrics = service.resources.displayMetrics
+            val centerX = metrics.widthPixels / 2f
+            val centerY = metrics.heightPixels / 2f
+            val half = metrics.heightPixels * 0.18f
+            val path = Path().apply {
+                moveTo(centerX, centerY + half)
+                lineTo(centerX, centerY - half)
+            }
+            dispatching = true
+            dispatch(path, TEST_SWIPE_DURATION_MS)
+        }
+    }
+
+    private fun dispatch(path: Path, durationMs: Long) {
         val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0L, SWIPE_DURATION_MS))
+            .addStroke(GestureDescription.StrokeDescription(path, 0L, durationMs))
             .build()
 
         val accepted = try {
             service.dispatchGesture(
                 gesture,
                 object : AccessibilityService.GestureResultCallback() {
-                    override fun onCompleted(gestureDescription: GestureDescription?) = finish(settings)
-                    override fun onCancelled(gestureDescription: GestureDescription?) = finish(settings)
+                    override fun onCompleted(gestureDescription: GestureDescription?) {
+                        BezelDiagnostics.gestureCompleted()
+                        finish()
+                    }
+
+                    override fun onCancelled(gestureDescription: GestureDescription?) {
+                        Log.w(TAG, "gesture cancelled")
+                        finish()
+                    }
                 },
                 null,
             )
         } catch (t: Throwable) {
             Log.w(TAG, "dispatchGesture failed", t)
+            BezelDiagnostics.error("dispatchGesture: ${t.javaClass.simpleName}")
             false
         }
 
-        if (!accepted) {
+        if (accepted) {
+            BezelDiagnostics.gestureDispatched()
+            Log.i(TAG, "gesture dispatched (${durationMs}ms)")
+        } else {
+            BezelDiagnostics.gestureRejected()
+            Log.w(TAG, "gesture rejected")
             dispatching = false
             pending = 0
         }
     }
 
-    private fun finish(settings: BezelSettings) {
+    private fun finish() {
         dispatching = false
+        val settings = service.currentSettings()
         main.postDelayed({ pump(settings) }, PUMP_DELAY_MS)
     }
 
-    val queuedSteps: Int get() = abs(pending)
-
     companion object {
         private const val TAG = "VirtualBezel"
-        private const val SWIPE_DURATION_MS = 110L
+        private const val SWIPE_DURATION_MS = 150L
+        private const val TEST_SWIPE_DURATION_MS = 320L
         private const val PUMP_DELAY_MS = 24L
         private const val NODE_ACTION_INTERVAL_MS = 32L
         private const val MAX_PENDING = 3
+        private const val MAX_STEPS_PER_SWIPE = 2
         private const val MAX_NODES = 400
     }
 }

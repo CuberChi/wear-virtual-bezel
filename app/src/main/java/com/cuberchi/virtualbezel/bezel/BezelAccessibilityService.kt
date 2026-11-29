@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
+import com.cuberchi.virtualbezel.data.BezelSettings
 import com.cuberchi.virtualbezel.data.SettingsStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
 class BezelAccessibilityService : AccessibilityService() {
 
     private var controller: BezelOverlayController? = null
+    private var injector: ScrollInjector? = null
     private var haptics: Haptics? = null
     private var scope: CoroutineScope? = null
     private var screenReceiver: BroadcastReceiver? = null
@@ -36,14 +38,15 @@ class BezelAccessibilityService : AccessibilityService() {
 
         val store = SettingsStore.get(this)
         val h = Haptics(this)
-        val injector = ScrollInjector(this)
+        val injection = ScrollInjector(this)
         haptics = h
+        injector = injection
 
         controller = BezelOverlayController(
             service = this,
             store = store,
             haptics = h,
-            onStep = { direction -> injector.scroll(direction, store.settings.value) },
+            onStep = { direction -> injection.scroll(direction, store.settings.value) },
         ).also { it.attach() }
 
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { s ->
@@ -53,8 +56,17 @@ class BezelAccessibilityService : AccessibilityService() {
         }
 
         registerScreenReceiver()
+        instance = this
+        BezelDiagnostics.serviceConnected(true)
         Log.i(TAG, "bezel service connected")
     }
+
+    /** Diagnostics entry points. */
+    fun testInjection() = injector?.testSwipe()
+
+    fun retryOverlay() = controller?.retryRegion()
+
+    fun currentSettings(): BezelSettings = SettingsStore.get(this).settings.value
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
@@ -104,12 +116,20 @@ class BezelAccessibilityService : AccessibilityService() {
         screenReceiver = null
         controller?.detach()
         controller = null
+        injector = null
         scope?.cancel()
         scope = null
         haptics = null
+        if (instance === this) instance = null
+        BezelDiagnostics.serviceConnected(false)
+        BezelDiagnostics.overlayAttached(false)
     }
 
     companion object {
         private const val TAG = "VirtualBezel"
+
+        @Volatile
+        var instance: BezelAccessibilityService? = null
+            private set
     }
 }

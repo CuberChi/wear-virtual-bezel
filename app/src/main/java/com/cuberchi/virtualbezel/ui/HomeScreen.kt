@@ -31,9 +31,11 @@ import com.cuberchi.virtualbezel.data.BezelSettings
 fun HomeScreen(
     settings: BezelSettings,
     serviceEnabled: Boolean,
+    regionFailed: Boolean,
     onToggleOverlay: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
     onEnableService: () -> Unit,
+    onOpenDiagnostics: () -> Unit,
 ) {
     var level by remember { mutableIntStateOf(52) }
 
@@ -71,7 +73,18 @@ fun HomeScreen(
                     fontSize = 7.sp,
                     maxLines = 1,
                 )
-                VSpace(7.dp)
+
+                if (regionFailed) {
+                    VSpace(4.dp)
+                    Text(
+                        text = stringResource(R.string.diag_region_fail),
+                        color = BezelColors.Danger,
+                        fontSize = 7.sp,
+                        maxLines = 1,
+                    )
+                }
+
+                VSpace(6.dp)
 
                 val label: String
                 val tint: Color
@@ -79,6 +92,11 @@ fun HomeScreen(
                     !serviceEnabled -> {
                         label = stringResource(R.string.status_disabled)
                         tint = BezelColors.Warm
+                    }
+
+                    regionFailed -> {
+                        label = stringResource(R.string.status_region_failed)
+                        tint = BezelColors.Danger
                     }
 
                     !settings.overlayEnabled -> {
@@ -93,10 +111,10 @@ fun HomeScreen(
                 }
 
                 StatusChip(label = label, color = tint) {
-                    if (serviceEnabled) {
-                        onToggleOverlay(!settings.overlayEnabled)
-                    } else {
-                        onEnableService()
+                    when {
+                        !serviceEnabled -> onEnableService()
+                        regionFailed -> onOpenDiagnostics()
+                        else -> onToggleOverlay(!settings.overlayEnabled)
                     }
                 }
 

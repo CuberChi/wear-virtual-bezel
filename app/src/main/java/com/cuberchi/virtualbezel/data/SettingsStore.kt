@@ -2,6 +2,7 @@ package com.cuberchi.virtualbezel.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,7 @@ class SettingsStore private constructor(context: Context) {
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(listener)
+        migrate()
     }
 
     fun update(transform: (BezelSettings) -> BezelSettings) {
@@ -38,9 +40,11 @@ class SettingsStore private constructor(context: Context) {
             .putBoolean(KEY_REVERSE, next.reverseDirection)
             .putBoolean(KEY_HAPTICS, next.hapticsEnabled)
             .putBoolean(KEY_VISUAL, next.visualHint)
+            .putBoolean(KEY_ALWAYS_RING, next.alwaysShowRing)
             .putString(KEY_SCROLL_MODE, next.scrollMode.name)
             .putInt(KEY_SWIPE, next.swipeDistanceDp)
             .putBoolean(KEY_HIDE_OWN_APP, next.hideInOwnApp)
+            .putInt(KEY_VERSION, VERSION)
             .apply()
         // Publish immediately; the listener would do it a few milliseconds later anyway.
         _settings.value = next
@@ -61,6 +65,7 @@ class SettingsStore private constructor(context: Context) {
             reverseDirection = prefs.getBoolean(KEY_REVERSE, d.reverseDirection),
             hapticsEnabled = prefs.getBoolean(KEY_HAPTICS, d.hapticsEnabled),
             visualHint = prefs.getBoolean(KEY_VISUAL, d.visualHint),
+            alwaysShowRing = prefs.getBoolean(KEY_ALWAYS_RING, d.alwaysShowRing),
             scrollMode = parseMode(prefs.getString(KEY_SCROLL_MODE, d.scrollMode.name)),
             swipeDistanceDp = prefs.getInt(KEY_SWIPE, d.swipeDistanceDp)
                 .coerceIn(BezelSettings.MIN_SWIPE_DP, BezelSettings.MAX_SWIPE_DP),
@@ -68,11 +73,31 @@ class SettingsStore private constructor(context: Context) {
         )
     }
 
+    /**
+     * v1 shipped with a 6 dp edge gap and a 32 dp swipe. Both turned out to sit inside the system
+     * gesture strip / below the list snapping threshold on real watches, so bump the old defaults
+     * once instead of leaving early installs broken.
+     */
+    private fun migrate() {
+        val version = prefs.getInt(KEY_VERSION, 1)
+        if (version >= VERSION) return
+        val gap = prefs.getInt(KEY_GAP, BezelSettings.Default.edgeGapDp)
+        val swipe = prefs.getInt(KEY_SWIPE, BezelSettings.Default.swipeDistanceDp)
+        prefs.edit()
+            .putInt(KEY_GAP, gap.coerceAtLeast(16))
+            .putInt(KEY_SWIPE, swipe.coerceAtLeast(44))
+            .putInt(KEY_VERSION, VERSION)
+            .apply()
+        Log.i("VirtualBezel", "settings migrated to v$VERSION (gap>=16, swipe>=44)")
+    }
+
     private fun parseMode(name: String?): ScrollMode =
         ScrollMode.entries.firstOrNull { it.name == name } ?: ScrollMode.GESTURE
 
     companion object {
         private const val PREFS_NAME = "virtual_bezel_settings"
+        private const val VERSION = 2
+        private const val KEY_VERSION = "settings_version"
         private const val KEY_ENABLED = "enabled"
         private const val KEY_SENSITIVITY = "sensitivity"
         private const val KEY_WIDTH = "width_dp"
@@ -80,6 +105,7 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_REVERSE = "reverse"
         private const val KEY_HAPTICS = "haptics"
         private const val KEY_VISUAL = "visual"
+        private const val KEY_ALWAYS_RING = "always_ring"
         private const val KEY_SCROLL_MODE = "scroll_mode"
         private const val KEY_SWIPE = "swipe_dp"
         private const val KEY_HIDE_OWN_APP = "hide_own_app"

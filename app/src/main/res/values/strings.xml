@@ -61,4 +61,31 @@
     <string name="overlay_blocked_toast">检测到触摸被拦截，已自动关闭表圈。该设备可能不支持触摸区域穿透。</string>
     <string name="reset_done">已恢复默认设置</string>
     <string name="service_off_hint">先在系统设置里开启「虚拟表圈 · 边缘表圈服务」，再回到这里。</string>
+
+    <string name="diagnostics_title">诊断</string>
+    <string name="diag_service">无障碍服务</string>
+    <string name="diag_overlay">悬浮层</string>
+    <string name="diag_region">触摸区域</string>
+    <string name="diag_touch">触摸 / 步进</string>
+    <string name="diag_gesture">手势 发送/完成/拒</string>
+    <string name="diag_node">节点 成功/失败</string>
+    <string name="diag_connected">已连接</string>
+    <string name="diag_disconnected">未连接</string>
+    <string name="diag_attached">已添加</string>
+    <string name="diag_not_attached">未添加</string>
+    <string name="diag_region_ok">已生效</string>
+    <string name="diag_region_wait">等待</string>
+    <string name="diag_region_fail">失败</string>
+    <string name="diag_last_error">最近错误：%1$s</string>
+    <string name="diag_test_inject">测试注入一次滑动</string>
+    <string name="diag_retry">重新尝试触摸区域</string>
+    <string name="diag_always_ring">常显表圈</string>
+    <string name="diag_show_in_app">本应用内显示悬浮层</string>
+    <string name="diag_gap_presets">边缘留白（dp，点选立即生效）</string>
+    <string name="diag_gap_hint">步进一直是 0、但表圈能看到？说明触摸没送到悬浮层，通常是被系统边缘手势吃掉了，把留白加到 16–24 dp 再试。</string>
+    <string name="diag_reset">计数清零</string>
+    <string name="diag_inject_sent">已发送测试滑动</string>
+    <string name="diag_inject_unavailable">无障碍服务未连接</string>
+    <string name="diag_retry_done">已重新尝试</string>
+    <string name="status_region_failed">触摸区域不可用 · 点按诊断</string>
 </resources>

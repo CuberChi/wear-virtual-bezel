@@ -34,6 +34,7 @@ fun SettingsScreen(
     serviceEnabled: Boolean,
     onBack: () -> Unit,
     onOpenAccessibility: () -> Unit,
+    onOpenDiagnostics: () -> Unit,
     onEdit: (NumberKey) -> Unit,
     onScrollMode: () -> Unit,
     onUpdate: ((BezelSettings) -> BezelSettings) -> Unit,
@@ -143,6 +144,13 @@ fun SettingsScreen(
                 title = stringResource(R.string.setting_hide_own_app),
                 checked = settings.hideInOwnApp,
                 onCheckedChange = { value -> onUpdate { it.copy(hideInOwnApp = value) } },
+            )
+
+            VSpace(4.dp)
+            SettingRow(
+                title = stringResource(R.string.diagnostics_title),
+                value = null,
+                onClick = onOpenDiagnostics,
             )
 
             VSpace(8.dp)
