@@ -45,9 +45,13 @@
     <string name="hint_sensitivity">数值越大，同样的转动滚得越多。当前每转 1° 约 %1$s dp。</string>
     <string name="hint_width">表圈感应区厚度，最小可以调到 4 dp，几乎只是一条边。</string>
     <string name="hint_gap">表圈与屏幕边缘的距离。调大可以避开系统的边缘返回手势。</string>
-    <string name="hint_haptic">每格触感的力度。震动固定 4 ms 短震，不会拖成一片。</string>
+    <string name="hint_haptic">每次触感的力度。时长可单独调，默认 20 ms。</string>
     <string name="hint_swipe">一次松手最多注入多长的滑动。转得多时会被这个上限截断。</string>
     <string name="setting_haptic_strength">震动强度</string>
+    <string name="setting_haptic_duration">震动时长</string>
+    <string name="value_ms">%1$d ms</string>
+    <string name="unit_ms">ms</string>
+    <string name="hint_haptic_duration">每次震动的毫秒数，10–60 ms。转子马达建议 15–25 ms。</string>
 
     <string name="scroll_mode_auto">自动</string>
     <string name="scroll_mode_auto_desc">先尝试实时滚动列表；应用不支持时改为松手按转动量滚。</string>
@@ -55,6 +59,8 @@
     <string name="scroll_mode_node_desc">实时对可滚动列表发滚动动作，转的时候就跟手；应用不支持时没反应。</string>
     <string name="scroll_mode_gesture">手势滑动</string>
     <string name="scroll_mode_gesture_desc">松手瞬间按转动量注入一次滑动，无级、最兼容，但转的时候列表不动。</string>
+    <string name="scroll_mode_rotary">实时旋转（Shizuku）</string>
+    <string name="scroll_mode_rotary_desc">经 Shizuku 注入旋转事件，手指按着也能无级跟手；需先安装并启动 Shizuku 并授权。</string>
 
     <string name="about_title">关于</string>
     <string name="about_body">Wear OS 3+ 的屏幕虚拟表圈。数字表冠之外，再给手表加一圈“旋转表圈”。</string>
@@ -89,5 +95,12 @@
     <string name="diag_inject_sent">已发送测试滑动</string>
     <string name="diag_inject_unavailable">无障碍服务未连接</string>
     <string name="diag_retry_done">已重新尝试</string>
+    <string name="diag_rotary">旋转注入</string>
+    <string name="diag_shizuku">Shizuku</string>
+    <string name="diag_shizuku_off">未运行</string>
+    <string name="diag_shizuku_unauth">未授权</string>
+    <string name="diag_shizuku_ok">已授权</string>
+    <string name="diag_shizuku_request">请求 Shizuku 权限</string>
+    <string name="diag_shizuku_missing">Shizuku 未运行：先在手表上启动 Shizuku</string>
     <string name="status_region_failed">触摸区域不可用 · 点按诊断</string>
 </resources>

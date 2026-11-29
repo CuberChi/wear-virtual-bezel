@@ -45,9 +45,13 @@
     <string name="hint_sensitivity">Higher means more travel for the same rotation. Currently about %1$s dp per degree.</string>
     <string name="hint_width">Thickness of the touch ring. It can go down to 4 dp — barely an edge.</string>
     <string name="hint_gap">Distance from the screen edge. Increase it to stay clear of system back gestures.</string>
-    <string name="hint_haptic">Strength of each tick. The pulse is always 4 ms, so it never turns into a rattle.</string>
+    <string name="hint_haptic">Strength of each tick. The pulse length is adjustable, 20 ms by default.</string>
     <string name="hint_swipe">Maximum distance injected by one release. Longer rotations are clamped to this.</string>
     <string name="setting_haptic_strength">Haptic strength</string>
+    <string name="setting_haptic_duration">Haptic length</string>
+    <string name="value_ms">%1$d ms</string>
+    <string name="unit_ms">ms</string>
+    <string name="hint_haptic_duration">Pulse length in ms, 10–60. An ERM motor feels best around 15–25 ms.</string>
 
     <string name="scroll_mode_auto">Auto</string>
     <string name="scroll_mode_auto_desc">Try live list scrolling first; apps without scroll actions fall back to a proportional swipe on release.</string>
@@ -55,6 +59,8 @@
     <string name="scroll_mode_node_desc">Live scroll actions while rotating — the list follows your finger; does nothing where unsupported.</string>
     <string name="scroll_mode_gesture">Gesture swipe</string>
     <string name="scroll_mode_gesture_desc">One proportional swipe on release. Stepless and most compatible, but the list does not move while you rotate.</string>
+    <string name="scroll_mode_rotary">Live rotary (Shizuku)</string>
+    <string name="scroll_mode_rotary_desc">Inject real rotary events through Shizuku: smooth, stepless and live while your finger stays on the bezel. Requires Shizuku running and permission granted.</string>
 
     <string name="about_title">About</string>
     <string name="about_body">A screen bezel for Wear OS 3+. A rotating bezel on top of the digital crown.</string>
@@ -89,5 +95,12 @@
     <string name="diag_inject_sent">Test swipe sent</string>
     <string name="diag_inject_unavailable">Accessibility service not connected</string>
     <string name="diag_retry_done">Retried</string>
+    <string name="diag_rotary">Rotary events</string>
+    <string name="diag_shizuku">Shizuku</string>
+    <string name="diag_shizuku_off">not running</string>
+    <string name="diag_shizuku_unauth">not granted</string>
+    <string name="diag_shizuku_ok">granted</string>
+    <string name="diag_shizuku_request">Request Shizuku permission</string>
+    <string name="diag_shizuku_missing">Shizuku is not running — start it on the watch first</string>
     <string name="status_region_failed">Touch region unavailable · tap for diagnostics</string>
 </resources>

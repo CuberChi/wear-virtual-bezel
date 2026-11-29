@@ -4,14 +4,20 @@ package com.cuberchi.virtualbezel.data
  * How a single scroll is delivered to the app in the foreground.
  */
 enum class ScrollMode {
-    /** Only inject one proportional swipe after the finger lifts (smoothest, most compatible). */
-    GESTURE,
+    /** Live node actions when available, otherwise the proportional swipe on release. */
+    AUTO,
 
     /** Live accessibility scroll actions while rotating (stepped, works only where supported). */
     NODE,
 
-    /** Live node actions when available, otherwise the proportional swipe on release. */
-    AUTO,
+    /** Only inject one proportional swipe after the finger lifts (smoothest, most compatible). */
+    GESTURE,
+
+    /**
+     * Inject real rotary events through Shizuku. Not a touch stream, so the finger keeps driving
+     * the bezel while the app scrolls smoothly — this is the only true "live + analog" path.
+     */
+    ROTARY,
 }
 
 /**
@@ -32,6 +38,9 @@ data class BezelSettings(
 
     /** 1..10, vibration amplitude for the short per-tick feedback. */
     val hapticStrength: Int = 6,
+
+    /** Length of one tick pulse in ms. */
+    val hapticDurationMs: Int = 20,
 
     /** Invert the rotation direction. */
     val reverseDirection: Boolean = false,
@@ -65,6 +74,10 @@ data class BezelSettings(
     val degreesPerStep: Float
         get() = 40f - (sensitivity.coerceIn(MIN_SENSITIVITY, MAX_SENSITIVITY) - MIN_SENSITIVITY) * 3.5f
 
+    /** Rotary units per degree, used by the Shizuku live mode (1.0 = one bezel detent). */
+    val detentsPerDegree: Float
+        get() = (1f / 15f) * (sensitivity.coerceIn(MIN_SENSITIVITY, MAX_SENSITIVITY) / 6f)
+
     companion object {
         const val MIN_SENSITIVITY = 1
         const val MAX_SENSITIVITY = 10
@@ -83,6 +96,10 @@ data class BezelSettings(
 
         const val MIN_HAPTIC = 1
         const val MAX_HAPTIC = 10
+
+        const val MIN_HAPTIC_MS = 10
+        const val MAX_HAPTIC_MS = 60
+        const val HAPTIC_MS_STEP = 5
 
         val Default = BezelSettings()
     }

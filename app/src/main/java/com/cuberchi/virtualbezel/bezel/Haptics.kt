@@ -22,13 +22,16 @@ class Haptics(context: Context) {
 
     private var tickEffect: VibrationEffect? = null
     private var tickAmplitude = -1
+    private var tickDuration = -1L
 
-    /** 4 ms pulse; [amplitude] is 1..255. */
-    fun tick(amplitude: Int) {
+    /** One pulse; [amplitude] is 1..255, [durationMs] 10..60 ms. */
+    fun tick(amplitude: Int, durationMs: Int) {
         val amp = amplitude.coerceIn(1, 255)
-        if (amp != tickAmplitude) {
+        val duration = durationMs.coerceIn(5, 100).toLong()
+        if (amp != tickAmplitude || duration != tickDuration) {
             tickAmplitude = amp
-            tickEffect = VibrationEffect.createOneShot(TICK_MS, amp)
+            tickDuration = duration
+            tickEffect = VibrationEffect.createOneShot(duration, amp)
         }
         vibrate(tickEffect)
     }
@@ -46,6 +49,6 @@ class Haptics(context: Context) {
     }
 
     companion object {
-        private const val TICK_MS = 4L
+        const val DEFAULT_DURATION_MS = 20
     }
 }

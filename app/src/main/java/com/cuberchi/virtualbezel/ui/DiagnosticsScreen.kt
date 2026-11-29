@@ -33,6 +33,7 @@ import com.cuberchi.virtualbezel.R
 import com.cuberchi.virtualbezel.bezel.BezelAccessibilityService
 import com.cuberchi.virtualbezel.bezel.BezelDiagnostics
 import com.cuberchi.virtualbezel.bezel.DiagnosticState
+import com.cuberchi.virtualbezel.bezel.RotaryInjector
 import com.cuberchi.virtualbezel.data.BezelSettings
 
 @Composable
@@ -126,6 +127,26 @@ fun DiagnosticsScreen(
                 ok = state.nodeOk > 0,
             )
 
+            val shizukuRunning = RotaryInjector.isRunning()
+            val shizukuGranted = RotaryInjector.isGranted()
+            DiagnosticRow(
+                label = stringResource(R.string.diag_shizuku),
+                value = stringResource(
+                    when {
+                        shizukuGranted -> R.string.diag_shizuku_ok
+                        shizukuRunning -> R.string.diag_shizuku_unauth
+                        else -> R.string.diag_shizuku_off
+                    },
+                ),
+                ok = shizukuGranted,
+                bad = shizukuRunning && !shizukuGranted,
+            )
+            DiagnosticRow(
+                label = stringResource(R.string.diag_rotary),
+                value = state.rotaryCount.toString(),
+                ok = state.rotaryCount > 0,
+            )
+
             val error = state.lastError
             if (error != null) {
                 Text(
@@ -157,6 +178,22 @@ fun DiagnosticsScreen(
                 modifier = Modifier.fillMaxWidth().height(28.dp),
                 container = BezelColors.AccentSoft,
                 contentColor = BezelColors.Accent,
+            )
+            VSpace(4.dp)
+            BezelButton(
+                text = stringResource(R.string.diag_shizuku_request),
+                onClick = {
+                    if (!shizukuRunning) {
+                        Toast.makeText(
+                            context,
+                            R.string.diag_shizuku_missing,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    } else {
+                        RotaryInjector.requestPermission()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().height(26.dp),
             )
             VSpace(4.dp)
             BezelButton(

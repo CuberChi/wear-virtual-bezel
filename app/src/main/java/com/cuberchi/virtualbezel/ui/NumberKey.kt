@@ -45,6 +45,14 @@ enum class NumberKey(
         max = BezelSettings.MAX_HAPTIC,
         step = 1,
     ),
+    HAPTIC_MS(
+        titleRes = R.string.setting_haptic_duration,
+        unitRes = R.string.unit_ms,
+        hintRes = R.string.hint_haptic_duration,
+        min = BezelSettings.MIN_HAPTIC_MS,
+        max = BezelSettings.MAX_HAPTIC_MS,
+        step = BezelSettings.HAPTIC_MS_STEP,
+    ),
     SWIPE(
         titleRes = R.string.setting_swipe,
         unitRes = R.string.unit_dp,
@@ -60,6 +68,7 @@ enum class NumberKey(
         WIDTH -> settings.bezelWidthDp
         GAP -> settings.edgeGapDp
         HAPTIC -> settings.hapticStrength
+        HAPTIC_MS -> settings.hapticDurationMs
         SWIPE -> settings.swipeDistanceDp
     }
 
@@ -70,6 +79,7 @@ enum class NumberKey(
             WIDTH -> settings.copy(bezelWidthDp = clamped)
             GAP -> settings.copy(edgeGapDp = clamped)
             HAPTIC -> settings.copy(hapticStrength = clamped)
+            HAPTIC_MS -> settings.copy(hapticDurationMs = clamped)
             SWIPE -> settings.copy(swipeDistanceDp = clamped)
         }
     }

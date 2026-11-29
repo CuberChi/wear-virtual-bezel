@@ -38,6 +38,7 @@ class SettingsStore private constructor(context: Context) {
             .putInt(KEY_WIDTH, next.bezelWidthDp)
             .putInt(KEY_GAP, next.edgeGapDp)
             .putInt(KEY_HAPTIC, next.hapticStrength)
+            .putInt(KEY_HAPTIC_MS, next.hapticDurationMs)
             .putBoolean(KEY_REVERSE, next.reverseDirection)
             .putBoolean(KEY_HAPTICS, next.hapticsEnabled)
             .putBoolean(KEY_VISUAL, next.visualHint)
@@ -65,6 +66,8 @@ class SettingsStore private constructor(context: Context) {
                 .coerceIn(BezelSettings.MIN_GAP_DP, BezelSettings.MAX_GAP_DP),
             hapticStrength = prefs.getInt(KEY_HAPTIC, d.hapticStrength)
                 .coerceIn(BezelSettings.MIN_HAPTIC, BezelSettings.MAX_HAPTIC),
+            hapticDurationMs = prefs.getInt(KEY_HAPTIC_MS, d.hapticDurationMs)
+                .coerceIn(BezelSettings.MIN_HAPTIC_MS, BezelSettings.MAX_HAPTIC_MS),
             reverseDirection = prefs.getBoolean(KEY_REVERSE, d.reverseDirection),
             hapticsEnabled = prefs.getBoolean(KEY_HAPTICS, d.hapticsEnabled),
             visualHint = prefs.getBoolean(KEY_VISUAL, d.visualHint),
@@ -140,6 +143,7 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_WIDTH = "width_dp"
         private const val KEY_GAP = "gap_dp"
         private const val KEY_HAPTIC = "haptic_strength"
+        private const val KEY_HAPTIC_MS = "haptic_duration_ms"
         private const val KEY_REVERSE = "reverse"
         private const val KEY_HAPTICS = "haptics"
         private const val KEY_VISUAL = "visual"

@@ -21,6 +21,7 @@ data class DiagnosticState(
     val gestureRejected: Int = 0,
     val nodeOk: Int = 0,
     val nodeFail: Int = 0,
+    val rotaryCount: Int = 0,
     val lastError: String? = null,
 ) {
     val overlayHealthy: Boolean get() = overlayAttached && regionApplied && !regionFailed
@@ -58,6 +59,8 @@ object BezelDiagnostics {
 
     fun scroll() = _state.update { it.copy(stepCount = it.stepCount + 1) }
 
+    fun rotary() = _state.update { it.copy(rotaryCount = it.rotaryCount + 1) }
+
     fun gestureDispatched() = _state.update {
         it.copy(gestureAccepted = it.gestureAccepted + 1)
     }
@@ -88,6 +91,7 @@ object BezelDiagnostics {
             gestureRejected = 0,
             nodeOk = 0,
             nodeFail = 0,
+            rotaryCount = 0,
             lastError = null,
         )
     }

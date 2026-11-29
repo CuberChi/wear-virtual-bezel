@@ -161,7 +161,10 @@ class BezelOverlayView(
                         if (hapticAccum >= HAPTIC_TICK_DEG && now - lastTickAt >= HAPTIC_MIN_INTERVAL_MS) {
                             hapticAccum = 0f
                             lastTickAt = now
-                            haptics.tick(settings.hapticStrength * 25)
+                            haptics.tick(
+                                settings.hapticStrength * 25,
+                                settings.hapticDurationMs,
+                            )
                         }
                     }
                 }

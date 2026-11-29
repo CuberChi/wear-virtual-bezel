@@ -123,6 +123,11 @@ fun SettingsScreen(
                 value = stringResource(R.string.value_level, settings.hapticStrength),
                 onClick = { onEdit(NumberKey.HAPTIC) },
             )
+            SettingRow(
+                title = stringResource(R.string.setting_haptic_duration),
+                value = stringResource(R.string.value_ms, settings.hapticDurationMs),
+                onClick = { onEdit(NumberKey.HAPTIC_MS) },
+            )
             ToggleRow(
                 title = stringResource(R.string.setting_visual),
                 checked = settings.visualHint,
@@ -170,7 +175,7 @@ fun SettingsScreen(
                 showChevron = false,
             )
             Text(
-                text = "v1.4 · Wear OS 3+",
+                text = "v1.5 · Wear OS 3+",
                 color = BezelColors.TextSecondary.copy(alpha = 0.45f),
                 fontSize = 6.5.sp,
                 modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 12.dp),
@@ -184,5 +189,6 @@ private fun scrollModeLabel(mode: com.cuberchi.virtualbezel.data.ScrollMode): St
     com.cuberchi.virtualbezel.data.ScrollMode.AUTO -> stringResource(R.string.scroll_mode_auto)
     com.cuberchi.virtualbezel.data.ScrollMode.NODE -> stringResource(R.string.scroll_mode_node)
     com.cuberchi.virtualbezel.data.ScrollMode.GESTURE -> stringResource(R.string.scroll_mode_gesture)
+    com.cuberchi.virtualbezel.data.ScrollMode.ROTARY -> stringResource(R.string.scroll_mode_rotary)
 }
 

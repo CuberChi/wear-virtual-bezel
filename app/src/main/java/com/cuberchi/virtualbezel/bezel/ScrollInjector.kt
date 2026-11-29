@@ -43,10 +43,27 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
         }
         if (deltaDegrees == 0f) return
 
+        if (settings.scrollMode == ScrollMode.ROTARY) {
+            if (RotaryInjector.isGranted()) {
+                val detents = deltaDegrees * settings.detentsPerDegree
+                if (RotaryInjector.inject(detents)) {
+                    BezelDiagnostics.rotary()
+                    BezelDiagnostics.scroll()
+                }
+                return
+            }
+            // Shizuku is not ready: fall through to the proportional swipe so the bezel still
+            // does something useful.
+        }
+
         val density = service.resources.displayMetrics.density
         pendingPx += deltaDegrees * settings.gainDpPerDegree * density
 
-        if (settings.scrollMode == ScrollMode.GESTURE) return
+        if (settings.scrollMode == ScrollMode.GESTURE ||
+            settings.scrollMode == ScrollMode.ROTARY
+        ) {
+            return
+        }
 
         val stepPx = NODE_STEP_DP * density
         var guard = 0
@@ -67,6 +84,10 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
     fun flush(settings: BezelSettings) {
         touchActive = false
         if (settings.scrollMode == ScrollMode.NODE) {
+            pendingPx = 0f
+            return
+        }
+        if (settings.scrollMode == ScrollMode.ROTARY && RotaryInjector.isGranted()) {
             pendingPx = 0f
             return
         }

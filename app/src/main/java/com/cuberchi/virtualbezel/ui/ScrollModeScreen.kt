@@ -10,8 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,10 +36,12 @@ fun ScrollModeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BezelColors.Background),
-        contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier.width(132.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 44.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -65,7 +68,7 @@ private fun ModeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(44.dp)
             .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 5.dp),
@@ -98,6 +101,7 @@ private fun modeTitle(mode: ScrollMode): String = when (mode) {
     ScrollMode.AUTO -> stringResource(R.string.scroll_mode_auto)
     ScrollMode.NODE -> stringResource(R.string.scroll_mode_node)
     ScrollMode.GESTURE -> stringResource(R.string.scroll_mode_gesture)
+    ScrollMode.ROTARY -> stringResource(R.string.scroll_mode_rotary)
 }
 
 @Composable
@@ -105,4 +109,5 @@ private fun modeDescription(mode: ScrollMode): String = when (mode) {
     ScrollMode.AUTO -> stringResource(R.string.scroll_mode_auto_desc)
     ScrollMode.NODE -> stringResource(R.string.scroll_mode_node_desc)
     ScrollMode.GESTURE -> stringResource(R.string.scroll_mode_gesture_desc)
+    ScrollMode.ROTARY -> stringResource(R.string.scroll_mode_rotary_desc)
 }
