@@ -105,7 +105,7 @@ fun BezelApp(
 @Composable
 private fun numberHint(key: NumberKey, settings: BezelSettings): String = when (key) {
     NumberKey.SENSITIVITY ->
-        stringResource(R.string.hint_sensitivity, formatDegrees(settings.degreesPerStep))
+        stringResource(R.string.hint_sensitivity, formatDegrees(settings.gainDpPerDegree))
 
     else -> stringResource(key.hintRes)
 }

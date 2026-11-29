@@ -42,10 +42,12 @@
     <string name="unit_level">level</string>
     <string name="unit_dp">dp</string>
 
-    <string name="hint_sensitivity">Higher is more sensitive. Currently %1$s° per step.</string>
-    <string name="hint_width">Thickness of the touch ring. Thicker is easier to hit.</string>
+    <string name="hint_sensitivity">Higher means more travel for the same rotation. Currently about %1$s dp per degree.</string>
+    <string name="hint_width">Thickness of the touch ring. It can go down to 4 dp — barely an edge.</string>
     <string name="hint_gap">Distance from the screen edge. Increase it to stay clear of system back gestures.</string>
-    <string name="hint_swipe">Swipe distance injected per step. Lower it if lists fly by.</string>
+    <string name="hint_haptic">Strength of each tick. The pulse is always 4 ms, so it never turns into a rattle.</string>
+    <string name="hint_swipe">Maximum distance injected by one release. Longer rotations are clamped to this.</string>
+    <string name="setting_haptic_strength">Haptic strength</string>
 
     <string name="scroll_mode_auto">Auto</string>
     <string name="scroll_mode_auto_desc">Try the accessibility scroll action first, fall back to a swipe.</string>
@@ -66,7 +68,7 @@
     <string name="diag_service">Accessibility</string>
     <string name="diag_overlay">Overlay</string>
     <string name="diag_region">Touch region</string>
-    <string name="diag_touch">Touches / steps</string>
+    <string name="diag_touch">Touches / scrolls</string>
     <string name="diag_gesture">Gestures sent/done/rej</string>
     <string name="diag_node">Nodes ok/fail</string>
     <string name="diag_connected">connected</string>

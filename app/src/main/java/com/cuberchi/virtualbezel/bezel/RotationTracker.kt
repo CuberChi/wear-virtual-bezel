@@ -32,6 +32,24 @@ class RotationTracker {
     val isTracking: Boolean get() = !lastAngle.isNaN()
 
     /**
+     * Analog variant used by the system overlay: returns the signed angle change since the last
+     * call (degrees, wrap-around handled) instead of quantising it into steps.
+     */
+    fun deltaDegrees(angleDegrees: Float): Float {
+        if (lastAngle.isNaN()) {
+            lastAngle = angleDegrees
+            return 0f
+        }
+        var delta = angleDegrees - lastAngle
+        if (delta > 180f) delta -= 360f
+        if (delta < -180f) delta += 360f
+        if (delta.isNaN()) return 0f
+        lastAngle = angleDegrees
+        totalDegrees += delta
+        return delta
+    }
+
+    /**
      * Feed a new finger angle. Returns the number of whole steps crossed since the previous call
      * (negative when rotating counter-clockwise, zero when no step boundary was crossed).
      */

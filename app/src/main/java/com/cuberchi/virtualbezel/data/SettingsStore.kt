@@ -37,6 +37,7 @@ class SettingsStore private constructor(context: Context) {
             .putInt(KEY_SENSITIVITY, next.sensitivity)
             .putInt(KEY_WIDTH, next.bezelWidthDp)
             .putInt(KEY_GAP, next.edgeGapDp)
+            .putInt(KEY_HAPTIC, next.hapticStrength)
             .putBoolean(KEY_REVERSE, next.reverseDirection)
             .putBoolean(KEY_HAPTICS, next.hapticsEnabled)
             .putBoolean(KEY_VISUAL, next.visualHint)
@@ -62,6 +63,8 @@ class SettingsStore private constructor(context: Context) {
                 .coerceIn(BezelSettings.MIN_WIDTH_DP, BezelSettings.MAX_WIDTH_DP),
             edgeGapDp = prefs.getInt(KEY_GAP, d.edgeGapDp)
                 .coerceIn(BezelSettings.MIN_GAP_DP, BezelSettings.MAX_GAP_DP),
+            hapticStrength = prefs.getInt(KEY_HAPTIC, d.hapticStrength)
+                .coerceIn(BezelSettings.MIN_HAPTIC, BezelSettings.MAX_HAPTIC),
             reverseDirection = prefs.getBoolean(KEY_REVERSE, d.reverseDirection),
             hapticsEnabled = prefs.getBoolean(KEY_HAPTICS, d.hapticsEnabled),
             visualHint = prefs.getBoolean(KEY_VISUAL, d.visualHint),
@@ -100,6 +103,25 @@ class SettingsStore private constructor(context: Context) {
                 editor.putString(KEY_SCROLL_MODE, ScrollMode.AUTO.name)
             }
         }
+        if (version < 4) {
+            // v1.3: analog scrolling is the point, so use the proportional swipe by default and
+            // widen the bezel-width / haptic ranges.
+            editor.putString(KEY_SCROLL_MODE, ScrollMode.GESTURE.name)
+            editor.putInt(
+                KEY_WIDTH,
+                prefs.getInt(KEY_WIDTH, BezelSettings.Default.bezelWidthDp)
+                    .coerceIn(BezelSettings.MIN_WIDTH_DP, BezelSettings.MAX_WIDTH_DP),
+            )
+            editor.putInt(
+                KEY_SWIPE,
+                BezelSettings.Default.swipeDistanceDp,
+            )
+            editor.putInt(
+                KEY_HAPTIC,
+                prefs.getInt(KEY_HAPTIC, BezelSettings.Default.hapticStrength)
+                    .coerceIn(BezelSettings.MIN_HAPTIC, BezelSettings.MAX_HAPTIC),
+            )
+        }
         editor.putInt(KEY_VERSION, VERSION).apply()
         Log.i("VirtualBezel", "settings migrated to v$VERSION")
     }
@@ -109,12 +131,13 @@ class SettingsStore private constructor(context: Context) {
 
     companion object {
         private const val PREFS_NAME = "virtual_bezel_settings"
-        private const val VERSION = 3
+        private const val VERSION = 4
         private const val KEY_VERSION = "settings_version"
         private const val KEY_ENABLED = "enabled"
         private const val KEY_SENSITIVITY = "sensitivity"
         private const val KEY_WIDTH = "width_dp"
         private const val KEY_GAP = "gap_dp"
+        private const val KEY_HAPTIC = "haptic_strength"
         private const val KEY_REVERSE = "reverse"
         private const val KEY_HAPTICS = "haptics"
         private const val KEY_VISUAL = "visual"

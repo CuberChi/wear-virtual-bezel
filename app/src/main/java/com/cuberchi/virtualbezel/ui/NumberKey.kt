@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.cuberchi.virtualbezel.R
 import com.cuberchi.virtualbezel.data.BezelSettings
 
-/** The four numeric settings and their bounds, shared by the list and the editor screen. */
+/** The numeric settings and their bounds, shared by the list and the editor screen. */
 enum class NumberKey(
     @StringRes val titleRes: Int,
     @StringRes val unitRes: Int,
@@ -37,6 +37,14 @@ enum class NumberKey(
         max = BezelSettings.MAX_GAP_DP,
         step = BezelSettings.GAP_STEP_DP,
     ),
+    HAPTIC(
+        titleRes = R.string.setting_haptic_strength,
+        unitRes = R.string.unit_level,
+        hintRes = R.string.hint_haptic,
+        min = BezelSettings.MIN_HAPTIC,
+        max = BezelSettings.MAX_HAPTIC,
+        step = 1,
+    ),
     SWIPE(
         titleRes = R.string.setting_swipe,
         unitRes = R.string.unit_dp,
@@ -51,6 +59,7 @@ enum class NumberKey(
         SENSITIVITY -> settings.sensitivity
         WIDTH -> settings.bezelWidthDp
         GAP -> settings.edgeGapDp
+        HAPTIC -> settings.hapticStrength
         SWIPE -> settings.swipeDistanceDp
     }
 
@@ -60,6 +69,7 @@ enum class NumberKey(
             SENSITIVITY -> settings.copy(sensitivity = clamped)
             WIDTH -> settings.copy(bezelWidthDp = clamped)
             GAP -> settings.copy(edgeGapDp = clamped)
+            HAPTIC -> settings.copy(hapticStrength = clamped)
             SWIPE -> settings.copy(swipeDistanceDp = clamped)
         }
     }

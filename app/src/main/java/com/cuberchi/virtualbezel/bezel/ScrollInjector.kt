@@ -5,7 +5,6 @@ import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import com.cuberchi.virtualbezel.data.BezelSettings
@@ -13,67 +12,78 @@ import com.cuberchi.virtualbezel.data.ScrollMode
 import kotlin.math.abs
 
 /**
- * Delivers bezel steps to the app in the foreground.
+ * Turns rotation into scrolling.
  *
- * Important: while the user's finger is on the bezel we must NOT call dispatchGesture(). A
- * dispatched gesture cancels any touch in progress — including the very touch that is driving the
- * bezel — which made the ring stop after a single step and the injected swipe get discarded.
+ * Analog model: every degree of rotation adds `gainDpPerDegree` dp to a travel accumulator. When
+ * the finger lifts, the accumulated travel is injected as one proportional swipe, so a small turn
+ * produces a small scroll and a big turn a big one.
  *
- * So:
- *  - during the rotation we only use accessibility scroll actions (safe during a touch),
- *  - if those are unavailable, steps are accumulated and one longer swipe is injected after the
- *    finger lifts, which is a safe moment for dispatchGesture().
+ * Why not inject while the finger is down? dispatchGesture() cancels any touch in progress —
+ * including the touch that is driving the bezel — so the ring would stop after the first injection.
+ * Node scroll actions are safe during a touch, so they are used as an opt-in live mode.
  */
 class ScrollInjector(private val service: BezelAccessibilityService) {
 
     private val main = Handler(Looper.getMainLooper())
 
     private var dispatching = false
-    private var pending = 0
+    private var touchActive = false
+    private var pendingPx = 0f
+
     private var cachedScrollable: AccessibilityNodeInfo? = null
     private var cachedAction = 0
     private var cachedAt = 0L
 
-    /** Called for every rotation step while the finger is down. */
-    fun onRotationSteps(steps: Int, settings: BezelSettings) {
-        if (steps == 0) return
-        val direction = if (steps > 0) 1 else -1
-        val count = abs(steps)
+    /** Called for every angle delta while the finger is down. */
+    fun onRotation(deltaDegrees: Float, settings: BezelSettings) {
+        touchActive = true
+        if (deltaDegrees == 0f) return
 
-        if (settings.scrollMode == ScrollMode.NODE) {
-            var ok = false
-            repeat(count) { if (tryNodeScroll(direction)) ok = true }
-            BezelDiagnostics.node(ok)
-            return
-        }
+        val density = service.resources.displayMetrics.density
+        pendingPx += deltaDegrees * settings.gainDpPerDegree * density
 
-        if (settings.scrollMode == ScrollMode.AUTO) {
-            val first = tryNodeScroll(direction)
-            if (first) {
-                var ok = true
-                repeat(count - 1) { if (!tryNodeScroll(direction)) ok = false }
-                BezelDiagnostics.node(ok)
-                return
+        if (settings.scrollMode == ScrollMode.GESTURE) return
+
+        val stepPx = NODE_STEP_DP * density
+        var guard = 0
+        while (abs(pendingPx) >= stepPx && guard++ < 3) {
+            val direction = if (pendingPx > 0f) 1 else -1
+            if (tryNodeScroll(direction)) {
+                pendingPx -= direction * stepPx
+                BezelDiagnostics.scroll()
+            } else {
+                if (settings.scrollMode == ScrollMode.NODE) pendingPx = 0f
+                break
             }
-            BezelDiagnostics.node(false)
         }
-
-        pending = (pending + direction * count).coerceIn(-MAX_PENDING, MAX_PENDING)
-        Log.i(TAG, "queued $steps steps (pending=$pending)")
     }
 
-    /** Called when the finger leaves the bezel; a safe moment to inject a swipe. */
+    /** Called when the finger leaves the bezel: a safe moment to inject a gesture. */
     fun flush(settings: BezelSettings) {
-        if (pending == 0) return
-        main.postDelayed({ pump(settings) }, FLUSH_DELAY_MS)
+        touchActive = false
+        if (settings.scrollMode == ScrollMode.NODE) {
+            pendingPx = 0f
+            return
+        }
+        if (dispatching) return
+
+        val density = service.resources.displayMetrics.density
+        val minPx = MIN_SWIPE_DP * density
+        val travel = pendingPx
+        if (abs(travel) < minPx) {
+            pendingPx = 0f
+            return
+        }
+        pendingPx = 0f
+        dispatchSwipe(travel, settings)
     }
 
     // ---------------------------------------------------------------------------------------
-    // Accessibility scroll actions
+    // Accessibility scroll actions (live mode)
     // ---------------------------------------------------------------------------------------
 
     private fun tryNodeScroll(direction: Int): Boolean {
-        val now = SystemClock.uptimeMillis()
+        val now = android.os.SystemClock.uptimeMillis()
 
         val action = if (direction > 0) {
             AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
@@ -81,8 +91,6 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
             AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
         }
 
-        // Walking the node tree is expensive (one IPC per child); reuse the last scrollable node
-        // for a short while and only re-scan when the action fails.
         val cached = cachedScrollable
         if (cached != null && cachedAction == action && now - cachedAt < NODE_CACHE_MS) {
             if (perform(cached, action)) return true
@@ -130,27 +138,20 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
     }
 
     // ---------------------------------------------------------------------------------------
-    // Swipe gestures (only ever called while no finger is on the screen)
+    // Proportional swipe (only while no finger is on the screen)
     // ---------------------------------------------------------------------------------------
 
-    private fun pump(settings: BezelSettings) {
-        if (dispatching || pending == 0) return
-
-        val steps = pending
-        pending = 0
-        val magnitude = abs(steps)
-        dispatching = true
-
+    private fun dispatchSwipe(travelPx: Float, settings: BezelSettings) {
+        val density = service.resources.displayMetrics.density
         val metrics = service.resources.displayMetrics
+        val maxPx = settings.swipeDistanceDp * density
+        val distance = abs(travelPx).coerceAtMost(maxPx)
+        val half = distance / 2f
         val centerX = metrics.widthPixels / 2f
         val centerY = metrics.heightPixels / 2f
-        val distance = (settings.swipeDistanceDp * metrics.density * magnitude)
-            .coerceAtLeast(metrics.heightPixels * 0.10f)
-            .coerceAtMost(metrics.heightPixels * 0.55f)
-        val half = distance / 2f
 
         val path = Path()
-        if (steps > 0) {
+        if (travelPx > 0f) {
             path.moveTo(centerX, centerY + half)
             path.lineTo(centerX, centerY - half)
         } else {
@@ -158,7 +159,8 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
             path.lineTo(centerX, centerY + half)
         }
 
-        val duration = (150L + 30L * (magnitude - 1)).coerceAtMost(450L)
+        val duration = (distance / density * 1.8f).toLong().coerceIn(120L, 600L)
+        dispatching = true
         dispatch(path, duration, settings)
     }
 
@@ -191,6 +193,7 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
                 object : AccessibilityService.GestureResultCallback() {
                     override fun onCompleted(gestureDescription: GestureDescription?) {
                         BezelDiagnostics.gestureCompleted()
+                        BezelDiagnostics.scroll()
                         finish(settings)
                     }
 
@@ -214,24 +217,23 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
             BezelDiagnostics.gestureRejected()
             Log.w(TAG, "gesture rejected")
             dispatching = false
-            pending = 0
         }
     }
 
     private fun finish(settings: BezelSettings?) {
         dispatching = false
-        if (settings != null && pending != 0) {
-            main.postDelayed({ pump(settings) }, PUMP_DELAY_MS)
+        if (settings != null && !touchActive && pendingPx != 0f) {
+            main.postDelayed({ flush(settings) }, PUMP_DELAY_MS)
         }
     }
 
     companion object {
         private const val TAG = "VirtualBezel"
         private const val TEST_SWIPE_DURATION_MS = 320L
-        private const val FLUSH_DELAY_MS = 48L
         private const val PUMP_DELAY_MS = 24L
         private const val NODE_CACHE_MS = 2500L
-        private const val MAX_PENDING = 8
+        private const val NODE_STEP_DP = 64f
+        private const val MIN_SWIPE_DP = 10f
         private const val MAX_NODES = 400
     }
 }

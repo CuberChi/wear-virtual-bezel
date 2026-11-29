@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import com.cuberchi.virtualbezel.data.BezelSettings
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -26,7 +27,7 @@ class BezelOverlayView(
     context: Context,
     private var settings: BezelSettings,
     private val haptics: Haptics,
-    private val onSteps: (Int) -> Unit,
+    private val onRotation: (Float) -> Unit,
     private val onGestureEnd: () -> Unit,
     private val onTouchDown: () -> Unit,
     private val onTouchRegionReady: () -> Unit,
@@ -44,6 +45,7 @@ class BezelOverlayView(
     private var fingerAngle = 0f
     private var touching = false
     private var lastTouchAt = 0L
+    private var hapticAccum = 0f
 
     private val accent = Color.rgb(0x7F, 0xE7, 0xD3)
     private val warm = Color.rgb(0xF2, 0xC8, 0x79)
@@ -133,6 +135,7 @@ class BezelOverlayView(
                 fingerAngle = startAngle
                 tracker.start(startAngle)
                 touching = true
+                hapticAccum = 0f
                 lastTouchAt = SystemClock.uptimeMillis()
                 onTouchDown()
                 invalidate()
@@ -147,11 +150,16 @@ class BezelOverlayView(
                 val y = event.getY(index)
                 fingerAngle = geo.angleOf(x, y)
 
-                val steps = tracker.update(fingerAngle, settings.degreesPerStep)
-                if (steps != 0) {
-                    val signed = if (settings.reverseDirection) -steps else steps
-                    onSteps(signed)
-                    if (settings.hapticsEnabled) haptics.tick()
+                val delta = tracker.deltaDegrees(fingerAngle)
+                if (delta != 0f) {
+                    onRotation(if (settings.reverseDirection) -delta else delta)
+                    if (settings.hapticsEnabled) {
+                        hapticAccum += abs(delta)
+                        if (hapticAccum >= HAPTIC_TICK_DEG) {
+                            hapticAccum %= HAPTIC_TICK_DEG
+                            haptics.tick(settings.hapticStrength * 25)
+                        }
+                    }
                 }
                 lastTouchAt = SystemClock.uptimeMillis()
                 invalidate()
@@ -268,5 +276,6 @@ class BezelOverlayView(
     companion object {
         private const val TOUCH_PADDING_DP = 2f
         private const val FADE_OUT_MS = 260f
+        private const val HAPTIC_TICK_DEG = 4f
     }
 }

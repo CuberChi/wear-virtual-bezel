@@ -56,7 +56,7 @@ object BezelDiagnostics {
 
     fun touch() = _state.update { it.copy(touchCount = it.touchCount + 1) }
 
-    fun steps(count: Int) = _state.update { it.copy(stepCount = it.stepCount + count) }
+    fun scroll() = _state.update { it.copy(stepCount = it.stepCount + 1) }
 
     fun gestureDispatched() = _state.update {
         it.copy(gestureAccepted = it.gestureAccepted + 1)

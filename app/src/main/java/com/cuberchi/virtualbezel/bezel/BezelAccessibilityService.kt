@@ -46,7 +46,7 @@ class BezelAccessibilityService : AccessibilityService() {
             service = this,
             store = store,
             haptics = h,
-            onStep = { steps -> injection.onRotationSteps(steps, store.settings.value) },
+            onRotation = { delta -> injection.onRotation(delta, store.settings.value) },
             onGestureEnd = { injection.flush(store.settings.value) },
         ).also { it.attach() }
 
