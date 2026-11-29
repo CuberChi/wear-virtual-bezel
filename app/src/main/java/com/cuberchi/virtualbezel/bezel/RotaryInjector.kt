@@ -57,10 +57,34 @@ object RotaryInjector {
         if (broken || !isGranted()) return false
         if (!ensureInputManager()) return false
 
-        val now = SystemClock.uptimeMillis()
-        val event = MotionEvent.obtain(now, now, MotionEvent.ACTION_SCROLL, 0f, 0f, 0)
-        event.source = InputDevice.SOURCE_ROTARY_ENCODER
-        event.setAxisValue(MotionEvent.AXIS_SCROLL, detents)
+        val event = MotionEvent.obtain(
+            now,
+            now,
+            MotionEvent.ACTION_SCROLL,
+            1,
+            arrayOf(
+                MotionEvent.PointerProperties().apply {
+                    id = 0
+                    toolType = MotionEvent.TOOL_TYPE_UNKNOWN
+                },
+            ),
+            arrayOf(
+                MotionEvent.PointerCoords().apply {
+                    x = 0f
+                    y = 0f
+                    setAxisValue(MotionEvent.AXIS_SCROLL, detents)
+                },
+            ),
+            0,
+            0,
+            1f,
+            1f,
+            0,
+            0,
+            InputDevice.SOURCE_ROTARY_ENCODER,
+            0,
+            0,
+        )
         return try {
             val accepted = injectMethod?.invoke(inputManager, event, 0) as? Boolean ?: false
             if (!accepted) Log.w(TAG, "rotary event rejected")
