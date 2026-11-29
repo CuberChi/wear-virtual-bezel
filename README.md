@@ -46,26 +46,32 @@
 
 ### 方式一：直接下载（推荐）
 
-<https://github.com/CuberChi/wear-virtual-bezel/releases/latest/download/wear-virtual-bezel-debug.apk>
+<https://github.com/CuberChi/wear-virtual-bezel/releases/latest/download/VirtualBezel-1.0.0-release.apk>
 
-这是 GitHub Actions 每次构建后自动覆盖的 debug APK。
+正式签名版（v1.0.0，APK Signature Scheme v2）。
 
-### 方式二：从 Actions artifact 下载
+> **从旧调试版升级**：调试版和正式版签名不同，不能覆盖安装。先卸载旧版，再装这个：
+>
+> ```bash
+> adb uninstall com.cuberchi.virtualbezel
+> ```
+>
+> 卸载会清掉应用内的设置（无障碍服务开关也需要重新打开一次）。
+
+### 方式二：adb 安装
+
+```bash
+adb install -r VirtualBezel-1.0.0-release.apk
+```
+
+### 方式三：从 Actions artifact 下载
 
 1. 打开 <https://github.com/CuberChi/wear-virtual-bezel/actions>
 2. 点进最新一次绿色的 **Build Wear APK**
-3. 页面底部 **Artifacts** → 下载 `wear-virtual-bezel-debug`
-4. 解压得到 `wear-virtual-bezel-debug.apk`
+3. 页面底部 **Artifacts** → 下载 `virtual-bezel-release`
+4. 解压得到 `VirtualBezel-1.0.0-release.apk`
 
-### 方式三：adb 安装
-
-```bash
-adb install -r wear-virtual-bezel-debug.apk
-# 或者直接跑
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-APK 是 debug 签名，仅用于个人安装测试，不能上架 Play。
+签名信息：`CN=Virtual Bezel, O=CuberChi, C=CN`，证书 SHA-256 `ce7f1b60e3a2d472f3e2dcc1f7241423a4d9d06700a38139ed4a51d6cc35b9ae`，2048-bit RSA，有效期至 2056。
 
 ---
 
@@ -239,13 +245,29 @@ return steps
 要求：JDK 17、Android SDK Platform 36、Gradle 8.14.3、AGP 8.13.2、Kotlin 2.2.21、Compose BOM 2025.08.00、Wear Compose 1.6.1。
 
 ```bash
+# 调试包
 gradle :app:assembleDebug
-# 产物：app/build/outputs/apk/debug/app-debug.apk
+# 签名正式包（需要下面四个环境变量）
+KEYSTORE_PATH=release.p12 \
+KEYSTORE_PASSWORD=... KEY_ALIAS=... KEY_PASSWORD=... \
+gradle :app:assembleRelease
+# 产物：app/build/outputs/apk/release/app-release.apk
 ```
 
 或者用 Android Studio 直接打开根目录（Gradle 选本地 8.14.3 发行版，或先跑一次 `gradle wrapper` 生成 `./gradlew`），运行 `app` 配置。
 
-CI 在 `.github/workflows/android.yml`：push 到 `main` 或手动 `workflow_dispatch` 时，用 Ubuntu runner 上的 JDK 17 + Gradle 8.14.3 构建 debug APK 并上传 artifact。
+**签名**：release keystore（PKCS12）不入库，只存在仓库的 Actions Secrets 里：
+
+| Secret | 内容 |
+| --- | --- |
+| `KEYSTORE_B64` | keystore 的 base64 |
+| `KEYSTORE_PASSWORD` | store 密码 |
+| `KEY_ALIAS` | 密钥别名 |
+| `KEY_PASSWORD` | 密钥密码 |
+
+CI 在构建前把 `KEYSTORE_B64` 解码成 `app/release.p12`，`assembleRelease` 读取 `KEYSTORE_PATH` 等环境变量完成签名，然后用 `apksigner verify` 校验，最后把 APK 发到 Release。
+
+CI 在 `.github/workflows/android.yml`：push 到 `main` 或手动 `workflow_dispatch` 时，用 Ubuntu runner 上的 JDK 17 + Gradle 8.14.3 构建签名 APK 并上传 artifact。以后每次升级只要用同一把 key 签名，就能覆盖安装。
 
 ---
 
