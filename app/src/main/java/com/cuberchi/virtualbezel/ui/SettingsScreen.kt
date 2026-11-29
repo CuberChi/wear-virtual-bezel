@@ -165,7 +165,7 @@ fun SettingsScreen(
                 showChevron = false,
             )
             Text(
-                text = "v1.0 · Wear OS 3+",
+                text = "v1.1 · Wear OS 3+",
                 color = BezelColors.TextSecondary.copy(alpha = 0.45f),
                 fontSize = 6.5.sp,
                 modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 12.dp),
@@ -180,3 +180,4 @@ private fun scrollModeLabel(mode: com.cuberchi.virtualbezel.data.ScrollMode): St
     com.cuberchi.virtualbezel.data.ScrollMode.NODE -> stringResource(R.string.scroll_mode_node)
     com.cuberchi.virtualbezel.data.ScrollMode.GESTURE -> stringResource(R.string.scroll_mode_gesture)
 }
+
