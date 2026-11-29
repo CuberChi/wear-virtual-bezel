@@ -102,5 +102,10 @@
     <string name="diag_shizuku_ok">granted</string>
     <string name="diag_shizuku_request">Request Shizuku permission</string>
     <string name="diag_shizuku_missing">Shizuku is not running — start it on the watch first</string>
+    <string name="diag_test_rotary">Test rotary +1</string>
+    <string name="diag_test_wheel">Test wheel +1</string>
+    <string name="diag_test_result">Injected: %1$s</string>
+    <string name="diag_test_ok">accepted</string>
+    <string name="diag_test_rejected">rejected</string>
     <string name="status_region_failed">Touch region unavailable · tap for diagnostics</string>
 </resources>

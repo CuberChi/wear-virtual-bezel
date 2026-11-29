@@ -1,6 +1,7 @@
 package com.cuberchi.virtualbezel.bezel
 
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
@@ -53,10 +54,24 @@ object RotaryInjector {
      * @param detents signed rotation in "detents" (1.0 = one notch of a physical bezel).
      * Fractional values are fine and give the app a smooth stream.
      */
-    fun inject(detents: Float): Boolean {
+    fun inject(detents: Float): Boolean = injectAxis(
+        source = InputDevice.SOURCE_ROTARY_ENCODER,
+        axis = MotionEvent.AXIS_SCROLL,
+        value = detents,
+    )
+
+    /** Diagnostics helper: a classic mouse-wheel scroll, which Compose lists also understand. */
+    fun injectWheel(units: Float): Boolean = injectAxis(
+        source = InputDevice.SOURCE_MOUSE,
+        axis = MotionEvent.AXIS_VSCROLL,
+        value = units,
+    )
+
+    private fun injectAxis(source: Int, axis: Int, value: Float): Boolean {
         if (broken || !isGranted()) return false
         if (!ensureInputManager()) return false
 
+        val (cx, cy) = screenCenter()
         val now = SystemClock.uptimeMillis()
         val event = MotionEvent.obtain(
             now,
@@ -71,9 +86,9 @@ object RotaryInjector {
             ),
             arrayOf(
                 MotionEvent.PointerCoords().apply {
-                    x = 0f
-                    y = 0f
-                    setAxisValue(MotionEvent.AXIS_SCROLL, detents)
+                    x = cx
+                    y = cy
+                    setAxisValue(axis, value)
                 },
             ),
             0,
@@ -82,20 +97,25 @@ object RotaryInjector {
             1f,
             0,
             0,
-            InputDevice.SOURCE_ROTARY_ENCODER,
+            source,
             0,
         )
         return try {
             val accepted = injectMethod?.invoke(inputManager, event, 0) as? Boolean ?: false
-            if (!accepted) Log.w(TAG, "rotary event rejected")
+            if (!accepted) Log.w(TAG, "scroll event rejected (axis=$axis)")
             accepted
         } catch (t: Throwable) {
-            Log.w(TAG, "rotary injection failed", t)
+            Log.w(TAG, "scroll injection failed", t)
             broken = true
             false
         } finally {
             event.recycle()
         }
+    }
+
+    private fun screenCenter(): Pair<Float, Float> {
+        val metrics = Resources.getSystem().displayMetrics
+        return metrics.widthPixels / 2f to metrics.heightPixels / 2f
     }
 
     private fun ensureInputManager(): Boolean {

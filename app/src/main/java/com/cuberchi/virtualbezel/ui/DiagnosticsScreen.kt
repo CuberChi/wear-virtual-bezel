@@ -180,6 +180,44 @@ fun DiagnosticsScreen(
                 contentColor = BezelColors.Accent,
             )
             VSpace(4.dp)
+            Row(modifier = Modifier.fillMaxWidth()) {
+                BezelButton(
+                    text = stringResource(R.string.diag_test_rotary),
+                    onClick = {
+                        val ok = RotaryInjector.inject(1f)
+                        Toast.makeText(
+                            context,
+                            context.getString(
+                                R.string.diag_test_result,
+                                context.getString(
+                                    if (ok) R.string.diag_test_ok else R.string.diag_test_rejected,
+                                ),
+                            ),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                    modifier = Modifier.weight(1f).height(26.dp),
+                )
+                RowSpace(6.dp)
+                BezelButton(
+                    text = stringResource(R.string.diag_test_wheel),
+                    onClick = {
+                        val ok = RotaryInjector.injectWheel(1f)
+                        Toast.makeText(
+                            context,
+                            context.getString(
+                                R.string.diag_test_result,
+                                context.getString(
+                                    if (ok) R.string.diag_test_ok else R.string.diag_test_rejected,
+                                ),
+                            ),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                    modifier = Modifier.weight(1f).height(26.dp),
+                )
+            }
+            VSpace(4.dp)
             BezelButton(
                 text = stringResource(R.string.diag_shizuku_request),
                 onClick = {

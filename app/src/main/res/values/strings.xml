@@ -102,5 +102,10 @@
     <string name="diag_shizuku_ok">已授权</string>
     <string name="diag_shizuku_request">请求 Shizuku 权限</string>
     <string name="diag_shizuku_missing">Shizuku 未运行：先在手表上启动 Shizuku</string>
+    <string name="diag_test_rotary">测试旋转 +1</string>
+    <string name="diag_test_wheel">测试滚轮 +1</string>
+    <string name="diag_test_result">注入：%1$s</string>
+    <string name="diag_test_ok">已接受</string>
+    <string name="diag_test_rejected">被拒绝</string>
     <string name="status_region_failed">触摸区域不可用 · 点按诊断</string>
 </resources>

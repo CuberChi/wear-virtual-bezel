@@ -30,6 +30,7 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
     private var touchActive = false
     private var nodeWorked = false
     private var pendingPx = 0f
+    private var rotaryAccum = 0f
 
     private var cachedScrollable: AccessibilityNodeInfo? = null
     private var cachedAction = 0
@@ -45,10 +46,16 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
 
         if (settings.scrollMode == ScrollMode.ROTARY) {
             if (RotaryInjector.isGranted()) {
-                val detents = deltaDegrees * settings.detentsPerDegree
-                if (RotaryInjector.inject(detents)) {
-                    BezelDiagnostics.rotary()
-                    BezelDiagnostics.scroll()
+                // One touch-move is a fraction of a detent; sending that straight to the app gets
+                // rounded away. Accumulate until it is worth at least a third of a detent.
+                rotaryAccum += deltaDegrees * settings.detentsPerDegree
+                if (abs(rotaryAccum) >= ROTARY_STEP) {
+                    val detents = rotaryAccum
+                    rotaryAccum = 0f
+                    if (RotaryInjector.inject(detents)) {
+                        BezelDiagnostics.rotary()
+                        BezelDiagnostics.scroll()
+                    }
                 }
                 return
             }
@@ -264,6 +271,7 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
         private const val PUMP_DELAY_MS = 24L
         private const val NODE_CACHE_MS = 2500L
         private const val NODE_STEP_DP = 40f
+        private const val ROTARY_STEP = 0.35f
         private const val MIN_SWIPE_DP = 10f
         private const val MAX_NODES = 400
     }
