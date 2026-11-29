@@ -37,10 +37,10 @@ data class BezelSettings(
     val edgeGapDp: Int = 0,
 
     /** 1..10, vibration amplitude for the short per-tick feedback. */
-    val hapticStrength: Int = 6,
+    val hapticStrength: Int = 8,
 
     /** Length of one tick pulse in ms. */
-    val hapticDurationMs: Int = 20,
+    val hapticDurationMs: Int = 25,
 
     /** Invert the rotation direction. */
     val reverseDirection: Boolean = false,
@@ -77,6 +77,10 @@ data class BezelSettings(
     /** Rotary units per degree, used by the Shizuku live mode (1.0 = one bezel detent). */
     val detentsPerDegree: Float
         get() = (1f / 15f) * (sensitivity.coerceIn(MIN_SENSITIVITY, MAX_SENSITIVITY) / 6f)
+
+    /** 88..250 out of 255: deliberately loud at the low end because ERM motors feel weak. */
+    val hapticAmplitude: Int
+        get() = (70 + hapticStrength.coerceIn(MIN_HAPTIC, MAX_HAPTIC) * 18).coerceIn(1, 255)
 
     companion object {
         const val MIN_SENSITIVITY = 1

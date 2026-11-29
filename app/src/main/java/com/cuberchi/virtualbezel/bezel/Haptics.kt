@@ -26,7 +26,7 @@ class Haptics(context: Context) {
 
     /** One pulse; [amplitude] is 1..255, [durationMs] 10..60 ms. */
     fun tick(amplitude: Int, durationMs: Int) {
-        val amp = amplitude.coerceIn(1, 255)
+        val amp = if (supportsAmplitude) amplitude.coerceIn(1, 255) else 255
         val duration = durationMs.coerceIn(5, 100).toLong()
         if (amp != tickAmplitude || duration != tickDuration) {
             tickAmplitude = amp
@@ -35,6 +35,9 @@ class Haptics(context: Context) {
         }
         vibrate(tickEffect)
     }
+
+    private val supportsAmplitude: Boolean =
+        runCatching { vibrator?.hasAmplitudeControl() == true }.getOrDefault(false)
 
     /** Slightly longer confirmation pulse (region failure, etc.). */
     fun bump() {

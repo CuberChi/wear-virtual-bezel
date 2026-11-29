@@ -162,7 +162,7 @@ class BezelOverlayView(
                             hapticAccum = 0f
                             lastTickAt = now
                             haptics.tick(
-                                settings.hapticStrength * 25,
+                                settings.hapticAmplitude,
                                 settings.hapticDurationMs,
                             )
                         }

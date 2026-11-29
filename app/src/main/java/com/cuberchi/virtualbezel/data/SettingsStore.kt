@@ -127,6 +127,11 @@ class SettingsStore private constructor(context: Context) {
             // them, proportional swipe on release everywhere else.
             editor.putString(KEY_SCROLL_MODE, ScrollMode.AUTO.name)
         }
+        if (version < 6) {
+            // Haptics felt weak on real watches: raise the floor and default pulse length.
+            editor.putInt(KEY_HAPTIC, maxOf(prefs.getInt(KEY_HAPTIC, 8), 8))
+            editor.putInt(KEY_HAPTIC_MS, maxOf(prefs.getInt(KEY_HAPTIC_MS, 25), 25))
+        }
         editor.putInt(KEY_VERSION, VERSION).apply()
         Log.i("VirtualBezel", "settings migrated to v$VERSION")
     }
@@ -136,7 +141,7 @@ class SettingsStore private constructor(context: Context) {
 
     companion object {
         private const val PREFS_NAME = "virtual_bezel_settings"
-        private const val VERSION = 5
+        private const val VERSION = 6
         private const val KEY_VERSION = "settings_version"
         private const val KEY_ENABLED = "enabled"
         private const val KEY_SENSITIVITY = "sensitivity"
