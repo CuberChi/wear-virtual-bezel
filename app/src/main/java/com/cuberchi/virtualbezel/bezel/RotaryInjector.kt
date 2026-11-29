@@ -57,6 +57,7 @@ object RotaryInjector {
         if (broken || !isGranted()) return false
         if (!ensureInputManager()) return false
 
+        val now = SystemClock.uptimeMillis()
         val event = MotionEvent.obtain(
             now,
             now,
