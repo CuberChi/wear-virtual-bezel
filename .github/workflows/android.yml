@@ -41,11 +41,6 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > app/release.p12
           ls -l app/release.p12
 
-      - name: Inspect keystore aliases
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: keytool -list -v -keystore app/release.p12 -storepass "$KEYSTORE_PASSWORD" -storetype PKCS12 | head -n 40
-
       - name: Assemble signed release APK and run unit tests
         env:
           KEYSTORE_PATH: release.p12
