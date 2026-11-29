@@ -49,7 +49,8 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
                 // Small, frequent events feel smooth; some apps quantise each event, so the step
                 // is tunable from diagnostics.
                 rotaryAccum += deltaDegrees * settings.detentsPerDegree
-                if (abs(rotaryAccum) >= settings.rotaryStep) {
+                val step = settings.rotaryStep.coerceAtLeast(0f)
+                if (rotaryAccum != 0f && (step == 0f || abs(rotaryAccum) >= step)) {
                     val detents = rotaryAccum
                     rotaryAccum = 0f
                     val sent = if (settings.useWheelForRotary) {

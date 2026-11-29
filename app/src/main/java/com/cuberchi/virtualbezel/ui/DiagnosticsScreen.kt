@@ -278,13 +278,13 @@ fun DiagnosticsScreen(
                 modifier = Modifier.padding(start = 6.dp, top = 8.dp, bottom = 3.dp),
             )
             Row(modifier = Modifier.padding(start = 4.dp)) {
-                listOf(0.02f, 0.08f, 0.15f, 0.35f).forEach { step ->
+                listOf(0f, 0.005f, 0.01f, 0.02f).forEach { step ->
                     StepPreset(
                         step = step,
-                        selected = kotlin.math.abs(settings.rotaryStep - step) < 0.001f,
+                        selected = kotlin.math.abs(settings.rotaryStep - step) < 0.0005f,
                         onClick = { onUpdate { it.copy(rotaryStep = step) } },
                     )
-                    RowSpace(6.dp)
+                    RowSpace(5.dp)
                 }
             }
             ToggleRow(
@@ -380,7 +380,7 @@ private fun StepPreset(step: Float, selected: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = String.format(java.util.Locale.US, "%.2f", step),
+            text = String.format(java.util.Locale.US, "%.3f", step),
             color = if (selected) BezelColors.Accent else BezelColors.TextSecondary,
             fontSize = 7.5.sp,
             maxLines = 1,

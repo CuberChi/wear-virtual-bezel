@@ -60,10 +60,10 @@ data class BezelSettings(
     val swipeDistanceDp: Int = 160,
 
     /**
-     * How many rotary detents are accumulated before one event is injected. Small values give a
-     * smoother stream, large values are needed by apps that quantise each event.
+     * How many rotary detents are accumulated before one event is injected. 0 = send on every
+     * touch sample (dense, smoothest); larger values are needed by apps that quantise each event.
      */
-    val rotaryStep: Float = 0.08f,
+    val rotaryStep: Float = 0f,
 
     /** Use mouse-wheel events instead of rotary events in the live Shizuku mode. */
     val useWheelForRotary: Boolean = false,
@@ -114,7 +114,7 @@ data class BezelSettings(
         const val MAX_HAPTIC_MS = 60
         const val HAPTIC_MS_STEP = 5
 
-        const val MIN_ROTARY_STEP = 0.01f
+        const val MIN_ROTARY_STEP = 0f
         const val MAX_ROTARY_STEP = 0.5f
 
         val Default = BezelSettings()
