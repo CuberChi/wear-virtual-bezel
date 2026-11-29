@@ -53,9 +53,8 @@ jobs:
         run: |
           set -e
           APK=app/build/outputs/apk/release/app-release.apk
-          unzip -l "$APK" | grep -E 'META-INF/.*\.(RSA|DSA|EC)$' || (echo "APK is not signed" && exit 1)
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1)
-          "$APKSIGNER" verify --verbose "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
       - name: Collect APK
         run: |
