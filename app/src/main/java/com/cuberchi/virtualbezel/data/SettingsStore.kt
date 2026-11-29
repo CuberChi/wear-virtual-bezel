@@ -74,29 +74,42 @@ class SettingsStore private constructor(context: Context) {
     }
 
     /**
-     * v1 shipped with a 6 dp edge gap and a 32 dp swipe. Both turned out to sit inside the system
-     * gesture strip / below the list snapping threshold on real watches, so bump the old defaults
-     * once instead of leaving early installs broken.
+     * v1 shipped with a 6 dp edge gap and a 32 dp swipe; v2 raised them to 16 / 44. v3 makes the
+     * ring hug the screen edge and thins the touch band down to the visible 20 dp.
      */
     private fun migrate() {
         val version = prefs.getInt(KEY_VERSION, 1)
         if (version >= VERSION) return
-        val gap = prefs.getInt(KEY_GAP, BezelSettings.Default.edgeGapDp)
-        val swipe = prefs.getInt(KEY_SWIPE, BezelSettings.Default.swipeDistanceDp)
-        prefs.edit()
-            .putInt(KEY_GAP, gap.coerceAtLeast(16))
-            .putInt(KEY_SWIPE, swipe.coerceAtLeast(44))
-            .putInt(KEY_VERSION, VERSION)
-            .apply()
-        Log.i("VirtualBezel", "settings migrated to v$VERSION (gap>=16, swipe>=44)")
+        val editor = prefs.edit()
+        if (version < 2) {
+            editor.putInt(
+                KEY_SWIPE,
+                prefs.getInt(KEY_SWIPE, BezelSettings.Default.swipeDistanceDp)
+                    .coerceAtLeast(44),
+            )
+        }
+        if (version < 3) {
+            editor.putInt(KEY_GAP, 0)
+            editor.putInt(
+                KEY_WIDTH,
+                prefs.getInt(KEY_WIDTH, BezelSettings.Default.bezelWidthDp).coerceAtMost(20),
+            )
+            // The old default (pure gesture) cannot scroll while a finger is on the screen; node
+            // actions can, so move untouched installs to AUTO.
+            if (prefs.getString(KEY_SCROLL_MODE, null) == ScrollMode.GESTURE.name) {
+                editor.putString(KEY_SCROLL_MODE, ScrollMode.AUTO.name)
+            }
+        }
+        editor.putInt(KEY_VERSION, VERSION).apply()
+        Log.i("VirtualBezel", "settings migrated to v$VERSION")
     }
 
     private fun parseMode(name: String?): ScrollMode =
-        ScrollMode.entries.firstOrNull { it.name == name } ?: ScrollMode.GESTURE
+        ScrollMode.entries.firstOrNull { it.name == name } ?: ScrollMode.AUTO
 
     companion object {
         private const val PREFS_NAME = "virtual_bezel_settings"
-        private const val VERSION = 2
+        private const val VERSION = 3
         private const val KEY_VERSION = "settings_version"
         private const val KEY_ENABLED = "enabled"
         private const val KEY_SENSITIVITY = "sensitivity"

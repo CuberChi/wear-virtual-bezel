@@ -27,6 +27,7 @@ class BezelOverlayView(
     private var settings: BezelSettings,
     private val haptics: Haptics,
     private val onSteps: (Int) -> Unit,
+    private val onGestureEnd: () -> Unit,
     private val onTouchDown: () -> Unit,
     private val onTouchRegionReady: () -> Unit,
     private val onTouchRegionBroken: () -> Unit,
@@ -177,6 +178,7 @@ class BezelOverlayView(
             tracker.stop()
             lastTouchAt = SystemClock.uptimeMillis()
             invalidate()
+            onGestureEnd()
         }
         activePointerId = MotionEvent.INVALID_POINTER_ID
     }
@@ -264,7 +266,7 @@ class BezelOverlayView(
     }
 
     companion object {
-        private const val TOUCH_PADDING_DP = 8f
+        private const val TOUCH_PADDING_DP = 2f
         private const val FADE_OUT_MS = 260f
     }
 }

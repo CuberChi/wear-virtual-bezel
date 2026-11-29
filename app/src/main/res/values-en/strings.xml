@@ -82,7 +82,7 @@
     <string name="diag_always_ring">Always show ring</string>
     <string name="diag_show_in_app">Show overlay in this app</string>
     <string name="diag_gap_presets">Edge gap (dp, applies at once)</string>
-    <string name="diag_gap_hint">Steps stuck at 0 but you can see the ring? Touches never reach the overlay — usually eaten by the system edge gesture. Raise the gap to 16–24 dp and try again.</string>
+    <string name="diag_gap_hint">Steps stuck at 0 but you can see the ring? Touches never reach the overlay — usually eaten by the system edge gesture. Raise the gap to 8–16 dp and try again.</string>
     <string name="diag_reset">Clear counters</string>
     <string name="diag_inject_sent">Test swipe sent</string>
     <string name="diag_inject_unavailable">Accessibility service not connected</string>

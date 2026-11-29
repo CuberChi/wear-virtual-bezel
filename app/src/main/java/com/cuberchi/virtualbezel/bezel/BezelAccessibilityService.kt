@@ -46,7 +46,8 @@ class BezelAccessibilityService : AccessibilityService() {
             service = this,
             store = store,
             haptics = h,
-            onStep = { direction -> injection.scroll(direction, store.settings.value) },
+            onStep = { steps -> injection.onRotationSteps(steps, store.settings.value) },
+            onGestureEnd = { injection.flush(store.settings.value) },
         ).also { it.attach() }
 
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { s ->

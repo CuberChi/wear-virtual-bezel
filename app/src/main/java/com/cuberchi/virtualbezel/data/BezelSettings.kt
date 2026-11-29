@@ -25,14 +25,13 @@ data class BezelSettings(
     val sensitivity: Int = 6,
 
     /** Radial thickness of the touch ring, in dp. */
-    val bezelWidthDp: Int = 24,
+    val bezelWidthDp: Int = 20,
 
     /**
-     * Distance between the touch ring and the screen edge, in dp. Kept well away from the edge by
-     * default because Wear OS reserves the outermost strip for the system back gesture, which can
-     * steal edge touches before they ever reach the overlay.
+     * Distance between the touch ring and the screen edge, in dp. Zero by default so the ring hugs
+     * the edge like a real rotating bezel; raise it if the system back gesture eats edge touches.
      */
-    val edgeGapDp: Int = 16,
+    val edgeGapDp: Int = 0,
 
     /** Invert the rotation direction. */
     val reverseDirection: Boolean = false,
@@ -46,7 +45,7 @@ data class BezelSettings(
     /** Keep the ring faintly visible at all times (useful while calibrating). */
     val alwaysShowRing: Boolean = false,
 
-    val scrollMode: ScrollMode = ScrollMode.GESTURE,
+    val scrollMode: ScrollMode = ScrollMode.AUTO,
 
     /** Length of the injected swipe, in dp. */
     val swipeDistanceDp: Int = 44,

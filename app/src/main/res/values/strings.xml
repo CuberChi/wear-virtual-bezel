@@ -82,7 +82,7 @@
     <string name="diag_always_ring">常显表圈</string>
     <string name="diag_show_in_app">本应用内显示悬浮层</string>
     <string name="diag_gap_presets">边缘留白（dp，点选立即生效）</string>
-    <string name="diag_gap_hint">步进一直是 0、但表圈能看到？说明触摸没送到悬浮层，通常是被系统边缘手势吃掉了，把留白加到 16–24 dp 再试。</string>
+    <string name="diag_gap_hint">步进一直是 0、但表圈能看到？说明触摸没送到悬浮层，通常是被系统边缘手势吃掉了，把留白加到 8–16 dp 再试。</string>
     <string name="diag_reset">计数清零</string>
     <string name="diag_inject_sent">已发送测试滑动</string>
     <string name="diag_inject_unavailable">无障碍服务未连接</string>

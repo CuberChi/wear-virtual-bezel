@@ -29,6 +29,7 @@ class BezelOverlayController(
     private val store: SettingsStore,
     private val haptics: Haptics,
     private val onStep: (Int) -> Unit,
+    private val onGestureEnd: () -> Unit,
 ) {
     private val windowManager =
         service.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -101,13 +102,13 @@ class BezelOverlayController(
             settings = settings,
             haptics = haptics,
             onSteps = { steps ->
-                val count = kotlin.math.abs(steps).coerceAtMost(4)
+                val count = kotlin.math.abs(steps).coerceAtMost(8)
                 if (count > 0) {
-                    val direction = if (steps > 0) 1 else -1
                     BezelDiagnostics.steps(count)
-                    repeat(count) { onStep(direction) }
+                    onStep(if (steps > 0) count else -count)
                 }
             },
+            onGestureEnd = onGestureEnd,
             onTouchDown = { BezelDiagnostics.touch() },
             onTouchRegionReady = { makeTouchable() },
             onTouchRegionBroken = { onRegionUnavailable("touch outside the ring") },
