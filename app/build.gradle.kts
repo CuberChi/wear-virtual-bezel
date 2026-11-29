@@ -14,8 +14,21 @@ android {
         applicationId = "com.cuberchi.virtualbezel"
         minSdk = 30
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.8.0"
+        versionCode = 10
+        versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        create("release") {
+            val keystoreFile = file(System.getenv("KEYSTORE_PATH") ?: "release.p12")
+            if (keystoreFile.exists()) {
+                storeFile = keystoreFile
+                storeType = "PKCS12"
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -24,6 +37,10 @@ android {
         }
         release {
             isMinifyEnabled = false
+            val keystoreFile = file(System.getenv("KEYSTORE_PATH") ?: "release.p12")
+            if (keystoreFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

@@ -30,30 +30,56 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      - name: Assemble debug APK and run unit tests
-        run: gradle :app:assembleDebug :app:testDebugUnitTest --stacktrace --no-daemon
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "KEYSTORE_B64 secret is missing" >&2
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > app/release.p12
+          ls -l app/release.p12
+
+      - name: Assemble signed release APK and run unit tests
+        env:
+          KEYSTORE_PATH: release.p12
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle :app:assembleRelease :app:testDebugUnitTest --stacktrace --no-daemon
+
+      - name: Verify APK is signed
+        run: |
+          set -e
+          APK=app/build/outputs/apk/release/app-release.apk
+          unzip -l "$APK" | grep -E 'META-INF/.*\.(RSA|DSA|EC)$' || (echo "APK is not signed" && exit 1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1)
+          "$APKSIGNER" verify --verbose "$APK"
 
       - name: Collect APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/wear-virtual-bezel-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/VirtualBezel-1.0.0-release.apk
           ls -lh dist
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: wear-virtual-bezel-debug
-          path: dist/wear-virtual-bezel-debug.apk
+          name: virtual-bezel-release
+          path: dist/VirtualBezel-1.0.0-release.apk
           if-no-files-found: error
 
-      - name: Publish rolling release asset
+      - name: Publish release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.8.0 >/dev/null 2>&1 || \
-            gh release create v1.8.0 \
-              --title "Virtual Bezel v1.8.0" \
-              --notes "Debug APK built automatically from ${GITHUB_SHA}."
-          gh release upload v1.8.0 dist/wear-virtual-bezel-debug.apk --clobber
-
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release edit v1.0.0 --title "Virtual Bezel 1.0.0" --notes "Signed release build."
+          else
+            gh release create v1.0.0 \
+              --title "Virtual Bezel 1.0.0" \
+              --notes "Signed release build."
+          fi
+          gh release upload v1.0.0 dist/VirtualBezel-1.0.0-release.apk --clobber
