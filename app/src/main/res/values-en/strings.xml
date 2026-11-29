@@ -107,5 +107,7 @@
     <string name="diag_test_result">Injected: %1$s</string>
     <string name="diag_test_ok">accepted</string>
     <string name="diag_test_rejected">rejected</string>
+    <string name="diag_rotary_step">Rotary step (smaller = smoother; raise if it stops moving)</string>
+    <string name="diag_use_wheel">Use wheel events live (smoother)</string>
     <string name="status_region_failed">Touch region unavailable · tap for diagnostics</string>
 </resources>

@@ -272,6 +272,27 @@ fun DiagnosticsScreen(
                 }
             }
             Text(
+                text = stringResource(R.string.diag_rotary_step),
+                color = BezelColors.TextSecondary,
+                fontSize = 7.5.sp,
+                modifier = Modifier.padding(start = 6.dp, top = 8.dp, bottom = 3.dp),
+            )
+            Row(modifier = Modifier.padding(start = 4.dp)) {
+                listOf(0.02f, 0.08f, 0.15f, 0.35f).forEach { step ->
+                    StepPreset(
+                        step = step,
+                        selected = kotlin.math.abs(settings.rotaryStep - step) < 0.001f,
+                        onClick = { onUpdate { it.copy(rotaryStep = step) } },
+                    )
+                    RowSpace(6.dp)
+                }
+            }
+            ToggleRow(
+                title = stringResource(R.string.diag_use_wheel),
+                checked = settings.useWheelForRotary,
+                onCheckedChange = { value -> onUpdate { it.copy(useWheelForRotary = value) } },
+            )
+            Text(
                 text = stringResource(R.string.diag_gap_hint),
                 color = BezelColors.TextSecondary,
                 fontSize = 6.5.sp,
@@ -340,6 +361,26 @@ private fun GapPreset(gap: Int, selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = "$gap",
+            color = if (selected) BezelColors.Accent else BezelColors.TextSecondary,
+            fontSize = 7.5.sp,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun StepPreset(step: Float, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .height(22.dp)
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) BezelColors.AccentSoft else BezelColors.SurfaceHigh)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = String.format(java.util.Locale.US, "%.2f", step),
             color = if (selected) BezelColors.Accent else BezelColors.TextSecondary,
             fontSize = 7.5.sp,
             maxLines = 1,

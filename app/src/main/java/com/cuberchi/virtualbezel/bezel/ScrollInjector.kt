@@ -46,13 +46,18 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
 
         if (settings.scrollMode == ScrollMode.ROTARY) {
             if (RotaryInjector.isGranted()) {
-                // One touch-move is a fraction of a detent; sending that straight to the app gets
-                // rounded away. Accumulate until it is worth at least a third of a detent.
+                // Small, frequent events feel smooth; some apps quantise each event, so the step
+                // is tunable from diagnostics.
                 rotaryAccum += deltaDegrees * settings.detentsPerDegree
-                if (abs(rotaryAccum) >= ROTARY_STEP) {
+                if (abs(rotaryAccum) >= settings.rotaryStep) {
                     val detents = rotaryAccum
                     rotaryAccum = 0f
-                    if (RotaryInjector.inject(detents)) {
+                    val sent = if (settings.useWheelForRotary) {
+                        RotaryInjector.injectWheel(detents)
+                    } else {
+                        RotaryInjector.inject(detents)
+                    }
+                    if (sent) {
                         BezelDiagnostics.rotary()
                         BezelDiagnostics.scroll()
                     }
@@ -95,6 +100,19 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
             return
         }
         if (settings.scrollMode == ScrollMode.ROTARY && RotaryInjector.isGranted()) {
+            val rest = rotaryAccum
+            rotaryAccum = 0f
+            if (abs(rest) >= 0.005f) {
+                val sent = if (settings.useWheelForRotary) {
+                    RotaryInjector.injectWheel(rest)
+                } else {
+                    RotaryInjector.inject(rest)
+                }
+                if (sent) {
+                    BezelDiagnostics.rotary()
+                    BezelDiagnostics.scroll()
+                }
+            }
             pendingPx = 0f
             return
         }
@@ -271,7 +289,6 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
         private const val PUMP_DELAY_MS = 24L
         private const val NODE_CACHE_MS = 2500L
         private const val NODE_STEP_DP = 40f
-        private const val ROTARY_STEP = 0.35f
         private const val MIN_SWIPE_DP = 10f
         private const val MAX_NODES = 400
     }

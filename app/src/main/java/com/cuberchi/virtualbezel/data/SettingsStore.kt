@@ -45,6 +45,8 @@ class SettingsStore private constructor(context: Context) {
             .putBoolean(KEY_ALWAYS_RING, next.alwaysShowRing)
             .putString(KEY_SCROLL_MODE, next.scrollMode.name)
             .putInt(KEY_SWIPE, next.swipeDistanceDp)
+            .putFloat(KEY_ROTARY_STEP, next.rotaryStep)
+            .putBoolean(KEY_USE_WHEEL, next.useWheelForRotary)
             .putBoolean(KEY_HIDE_OWN_APP, next.hideInOwnApp)
             .putInt(KEY_VERSION, VERSION)
             .apply()
@@ -75,6 +77,9 @@ class SettingsStore private constructor(context: Context) {
             scrollMode = parseMode(prefs.getString(KEY_SCROLL_MODE, d.scrollMode.name)),
             swipeDistanceDp = prefs.getInt(KEY_SWIPE, d.swipeDistanceDp)
                 .coerceIn(BezelSettings.MIN_SWIPE_DP, BezelSettings.MAX_SWIPE_DP),
+            rotaryStep = prefs.getFloat(KEY_ROTARY_STEP, d.rotaryStep)
+                .coerceIn(BezelSettings.MIN_ROTARY_STEP, BezelSettings.MAX_ROTARY_STEP),
+            useWheelForRotary = prefs.getBoolean(KEY_USE_WHEEL, d.useWheelForRotary),
             hideInOwnApp = prefs.getBoolean(KEY_HIDE_OWN_APP, d.hideInOwnApp),
         )
     }
@@ -155,6 +160,8 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_ALWAYS_RING = "always_ring"
         private const val KEY_SCROLL_MODE = "scroll_mode"
         private const val KEY_SWIPE = "swipe_dp"
+        private const val KEY_ROTARY_STEP = "rotary_step"
+        private const val KEY_USE_WHEEL = "use_wheel"
         private const val KEY_HIDE_OWN_APP = "hide_own_app"
 
         @Volatile

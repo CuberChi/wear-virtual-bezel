@@ -175,7 +175,7 @@ fun SettingsScreen(
                 showChevron = false,
             )
             Text(
-                text = "v1.6 · Wear OS 3+",
+                text = "v1.7 · Wear OS 3+",
                 color = BezelColors.TextSecondary.copy(alpha = 0.45f),
                 fontSize = 6.5.sp,
                 modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 12.dp),
