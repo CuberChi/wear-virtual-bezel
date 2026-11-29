@@ -50,11 +50,11 @@
     <string name="setting_haptic_strength">震动强度</string>
 
     <string name="scroll_mode_auto">自动</string>
-    <string name="scroll_mode_auto_desc">优先调用列表的无障碍滚动，不成功再模拟滑动。</string>
+    <string name="scroll_mode_auto_desc">先尝试实时滚动列表；应用不支持时改为松手按转动量滚。</string>
     <string name="scroll_mode_node">滚动节点</string>
-    <string name="scroll_mode_node_desc">直接让列表滚动，位置精准，但部分应用不支持。</string>
+    <string name="scroll_mode_node_desc">实时对可滚动列表发滚动动作，转的时候就跟手；应用不支持时没反应。</string>
     <string name="scroll_mode_gesture">手势滑动</string>
-    <string name="scroll_mode_gesture_desc">模拟手指滑动，兼容性最好，推荐日常使用。</string>
+    <string name="scroll_mode_gesture_desc">松手瞬间按转动量注入一次滑动，无级、最兼容，但转的时候列表不动。</string>
 
     <string name="about_title">关于</string>
     <string name="about_body">Wear OS 3+ 的屏幕虚拟表圈。数字表冠之外，再给手表加一圈“旋转表圈”。</string>

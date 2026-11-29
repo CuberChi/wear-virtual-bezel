@@ -50,11 +50,11 @@
     <string name="setting_haptic_strength">Haptic strength</string>
 
     <string name="scroll_mode_auto">Auto</string>
-    <string name="scroll_mode_auto_desc">Try the accessibility scroll action first, fall back to a swipe.</string>
+    <string name="scroll_mode_auto_desc">Try live list scrolling first; apps without scroll actions fall back to a proportional swipe on release.</string>
     <string name="scroll_mode_node">Scroll node</string>
-    <string name="scroll_mode_node_desc">Scroll the list directly. Precise, but not supported everywhere.</string>
+    <string name="scroll_mode_node_desc">Live scroll actions while rotating — the list follows your finger; does nothing where unsupported.</string>
     <string name="scroll_mode_gesture">Gesture swipe</string>
-    <string name="scroll_mode_gesture_desc">Simulate a finger swipe. Most compatible — recommended.</string>
+    <string name="scroll_mode_gesture_desc">One proportional swipe on release. Stepless and most compatible, but the list does not move while you rotate.</string>
 
     <string name="about_title">About</string>
     <string name="about_body">A screen bezel for Wear OS 3+. A rotating bezel on top of the digital crown.</string>

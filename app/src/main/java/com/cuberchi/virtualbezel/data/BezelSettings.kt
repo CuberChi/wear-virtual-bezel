@@ -45,7 +45,7 @@ data class BezelSettings(
     /** Keep the ring faintly visible at all times (useful while calibrating). */
     val alwaysShowRing: Boolean = false,
 
-    val scrollMode: ScrollMode = ScrollMode.GESTURE,
+    val scrollMode: ScrollMode = ScrollMode.AUTO,
 
     /** Upper bound for one injected swipe, in dp. */
     val swipeDistanceDp: Int = 160,

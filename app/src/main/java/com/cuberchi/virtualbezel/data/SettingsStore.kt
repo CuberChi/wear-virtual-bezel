@@ -104,9 +104,6 @@ class SettingsStore private constructor(context: Context) {
             }
         }
         if (version < 4) {
-            // v1.3: analog scrolling is the point, so use the proportional swipe by default and
-            // widen the bezel-width / haptic ranges.
-            editor.putString(KEY_SCROLL_MODE, ScrollMode.GESTURE.name)
             editor.putInt(
                 KEY_WIDTH,
                 prefs.getInt(KEY_WIDTH, BezelSettings.Default.bezelWidthDp)
@@ -122,6 +119,11 @@ class SettingsStore private constructor(context: Context) {
                     .coerceIn(BezelSettings.MIN_HAPTIC, BezelSettings.MAX_HAPTIC),
             )
         }
+        if (version < 5) {
+            // Prefer the live path: node scroll actions while rotating where the app supports
+            // them, proportional swipe on release everywhere else.
+            editor.putString(KEY_SCROLL_MODE, ScrollMode.AUTO.name)
+        }
         editor.putInt(KEY_VERSION, VERSION).apply()
         Log.i("VirtualBezel", "settings migrated to v$VERSION")
     }
@@ -131,7 +133,7 @@ class SettingsStore private constructor(context: Context) {
 
     companion object {
         private const val PREFS_NAME = "virtual_bezel_settings"
-        private const val VERSION = 4
+        private const val VERSION = 5
         private const val KEY_VERSION = "settings_version"
         private const val KEY_ENABLED = "enabled"
         private const val KEY_SENSITIVITY = "sensitivity"

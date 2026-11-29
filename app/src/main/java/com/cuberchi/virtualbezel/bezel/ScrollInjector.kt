@@ -28,6 +28,7 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
 
     private var dispatching = false
     private var touchActive = false
+    private var nodeWorked = false
     private var pendingPx = 0f
 
     private var cachedScrollable: AccessibilityNodeInfo? = null
@@ -36,7 +37,10 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
 
     /** Called for every angle delta while the finger is down. */
     fun onRotation(deltaDegrees: Float, settings: BezelSettings) {
-        touchActive = true
+        if (!touchActive) {
+            touchActive = true
+            nodeWorked = false
+        }
         if (deltaDegrees == 0f) return
 
         val density = service.resources.displayMetrics.density
@@ -50,6 +54,7 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
             val direction = if (pendingPx > 0f) 1 else -1
             if (tryNodeScroll(direction)) {
                 pendingPx -= direction * stepPx
+                nodeWorked = true
                 BezelDiagnostics.scroll()
             } else {
                 if (settings.scrollMode == ScrollMode.NODE) pendingPx = 0f
@@ -62,6 +67,11 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
     fun flush(settings: BezelSettings) {
         touchActive = false
         if (settings.scrollMode == ScrollMode.NODE) {
+            pendingPx = 0f
+            return
+        }
+        if (nodeWorked) {
+            // The list already followed the rotation live; do not add a swipe on top of it.
             pendingPx = 0f
             return
         }
@@ -232,7 +242,7 @@ class ScrollInjector(private val service: BezelAccessibilityService) {
         private const val TEST_SWIPE_DURATION_MS = 320L
         private const val PUMP_DELAY_MS = 24L
         private const val NODE_CACHE_MS = 2500L
-        private const val NODE_STEP_DP = 64f
+        private const val NODE_STEP_DP = 40f
         private const val MIN_SWIPE_DP = 10f
         private const val MAX_NODES = 400
     }

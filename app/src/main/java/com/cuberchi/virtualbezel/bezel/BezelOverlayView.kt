@@ -46,6 +46,7 @@ class BezelOverlayView(
     private var touching = false
     private var lastTouchAt = 0L
     private var hapticAccum = 0f
+    private var lastTickAt = 0L
 
     private val accent = Color.rgb(0x7F, 0xE7, 0xD3)
     private val warm = Color.rgb(0xF2, 0xC8, 0x79)
@@ -136,6 +137,7 @@ class BezelOverlayView(
                 tracker.start(startAngle)
                 touching = true
                 hapticAccum = 0f
+                lastTickAt = 0L
                 lastTouchAt = SystemClock.uptimeMillis()
                 onTouchDown()
                 invalidate()
@@ -155,8 +157,10 @@ class BezelOverlayView(
                     onRotation(if (settings.reverseDirection) -delta else delta)
                     if (settings.hapticsEnabled) {
                         hapticAccum += abs(delta)
-                        if (hapticAccum >= HAPTIC_TICK_DEG) {
-                            hapticAccum %= HAPTIC_TICK_DEG
+                        val now = SystemClock.uptimeMillis()
+                        if (hapticAccum >= HAPTIC_TICK_DEG && now - lastTickAt >= HAPTIC_MIN_INTERVAL_MS) {
+                            hapticAccum = 0f
+                            lastTickAt = now
                             haptics.tick(settings.hapticStrength * 25)
                         }
                     }
@@ -276,6 +280,7 @@ class BezelOverlayView(
     companion object {
         private const val TOUCH_PADDING_DP = 2f
         private const val FADE_OUT_MS = 260f
-        private const val HAPTIC_TICK_DEG = 4f
+        private const val HAPTIC_TICK_DEG = 10f
+        private const val HAPTIC_MIN_INTERVAL_MS = 60L
     }
 }
